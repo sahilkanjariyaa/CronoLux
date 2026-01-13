@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets">
+
+<ui:composition template="/templates/shop-layout.xhtml">
+
+    <ui:define name="title">Order Successful</ui:define>
+
+    <ui:define name="content">
+
+        <div class="container my-5 text-center">
+
+            <h2 class="text-success">🎉 Payment Successful</h2>
+
+            <p>Your order has been placed successfully.</p>
+
+            <h:link outcome="/shop/orders.xhtml"
+                    styleClass="btn btn-primary mt-3">
+                View My Orders
+            </h:link>
+
+        </div>
+
+    </ui:define>
+
+</ui:composition>
+</html>

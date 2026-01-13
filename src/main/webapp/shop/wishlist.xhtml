@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+<ui:composition template="/templates/shop-layout.xhtml">
+
+    <ui:define name="title">My Wishlist</ui:define>
+
+    <ui:define name="content">
+
+        <!-- Page Header -->
+        <section style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); padding: 3rem 0; color: white; margin-bottom: 3rem;">
+            <div class="container">
+                <h1 style="font-size: 2.5rem; font-weight: 700;">My Wishlist</h1>
+                <p>Save your favorite items for later</p>
+            </div>
+        </section>
+
+        <div class="container my-5">
+
+            <!-- FORM WRAPS EVERYTHING (THE REAL FIX) -->
+            <h:form id="wishlistForm">
+
+                <!-- WRAPPER PANEL (ENTIRE PAGE RE-RENDERS) -->
+                <h:panelGroup id="wishlistWrapper" layout="block">
+
+                    <!-- EMPTY WISHLIST -->
+                    <h:panelGroup id="emptyPanel"
+                                  rendered="#{wishlistBean.wishlistItems.size() == 0}">
+                        <div class="text-center py-5">
+                            <i class="bi bi-heart" style="font-size: 5rem; color: var(--text-light);"></i>
+                            <h3 class="mt-4 mb-3">Your Wishlist is Empty</h3>
+                            <p class="text-muted mb-4">Start adding items you love to your wishlist.</p>
+                            <h:link outcome="/shop/products" styleClass="btn btn-primary-custom">
+                                Explore Products
+                            </h:link>
+                        </div>
+                    </h:panelGroup>
+
+                    <!-- WISHLIST ITEMS -->
+                    <h:panelGroup id="wishlistPanel"
+                                  rendered="#{wishlistBean.wishlistItems.size() > 0}">
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h5>#{wishlistBean.wishlistItems.size()} items in your wishlist</h5>
+                            </div>
+                        </div>
+
+                        <div class="row g-4">
+
+                            <ui:repeat value="#{wishlistBean.wishlistItems}" var="item">
+
+                                <div class="col-lg-3 col-md-4 col-sm-6">
+
+                                    <div class="card border-0 shadow-sm h-100 position-relative">
+
+                                        <!-- REMOVE BUTTON -->
+                                        <div class="position-absolute top-0 end-0 m-2" style="z-index:10;">
+                                            <div style="
+                                                 width:38px;
+                                                 height:38px;
+                                                 border-radius:50%;
+                                                 background:white;
+                                                 border:1px solid #ddd;
+                                                 display:flex;
+                                                 justify-content:center;
+                                                 align-items:center;
+                                                 cursor:pointer;">
+
+                                                <h:commandLink action="#{wishlistBean.removeItem(item.wishlistItemId)}"
+                                                               style="text-decoration:none;">
+
+                                                    <i class="bi bi-x-lg"
+                                                       style="font-size:1.1rem; color:#333;"></i>
+
+                                                    <!-- FIX: AJAX REFRESHES THE ENTIRE WRAPPER -->
+                                                    <f:ajax execute="@this"
+                                                            render=":wishlistForm:wishlistWrapper"/>
+
+                                                </h:commandLink>
+                                            </div>
+                                        </div>
+
+                                        <!-- PRODUCT IMAGE -->
+                                        <div class="position-relative">
+                                            <h:link outcome="/shop/product-detail">
+                                                <f:param name="id" value="#{item.productId.productId}" />
+                                                <img src="#{request.contextPath}/#{shopBean.getPrimaryImageUrl(item.productId)}"
+                                                     class="card-img-top"
+                                                     alt="#{item.productId.productName}"
+                                                     style="height: 250px; object-fit: cover;" />
+                                            </h:link>
+
+                                            <!-- Out of Stock -->
+                                            <h:panelGroup rendered="#{item.productId.stockQuantity == 0}">
+                                                <span class="badge position-absolute bottom-0 start-0 m-3 bg-danger">
+                                                    Out of Stock
+                                                </span>
+                                            </h:panelGroup>
+
+                                            <!-- Sale Badge -->
+                                            <h:panelGroup rendered="#{shopBean.isOnSale(item.productId)}">
+                                                <span class="badge position-absolute top-0 start-0 m-3 bg-danger">
+                                                    -#{shopBean.getDiscountPercentage(item.productId)}% OFF
+                                                </span>
+                                            </h:panelGroup>
+                                        </div>
+
+                                        <div class="card-body">
+
+                                            <p class="text-muted small mb-1">
+                                                #{item.productId.brandId.brandName}
+                                            </p>
+
+                                            <h6 class="card-title" style="min-height: 48px;">
+                                                #{item.productId.productName}
+                                            </h6>
+
+                                            <!-- Rating -->
+                                            <div class="mb-2">
+                                                <i class="bi bi-star-fill text-warning"></i>
+                                                <i class="bi bi-star-fill text-warning"></i>
+                                                <i class="bi bi-star-fill text-warning"></i>
+                                                <i class="bi bi-star-fill text-warning"></i>
+                                                <i class="bi bi-star-half text-warning"></i>
+                                                <span class="text-muted small ms-1">(4.5)</span>
+                                            </div>
+
+                                            <!-- PRICE -->
+                                            <div class="mb-3">
+                                                <h:panelGroup rendered="#{shopBean.isOnSale(item.productId)}">
+                                                    <span class="text-decoration-line-through text-muted me-2">
+                                                        <h:outputText value="#{item.productId.price}">
+                                                            <f:convertNumber type="currency" currencySymbol="₹"/>
+                                                        </h:outputText>
+                                                    </span>
+                                                    <span class="fw-bold" style="color:#dc3545;font-size:1.1rem;">
+                                                        <h:outputText value="#{item.productId.discountPrice}">
+                                                            <f:convertNumber type="currency" currencySymbol="₹"/>
+                                                        </h:outputText>
+                                                    </span>
+                                                </h:panelGroup>
+
+                                                <h:panelGroup rendered="#{!shopBean.isOnSale(item.productId)}">
+                                                    <span class="fw-bold" style="font-size:1.1rem;">
+                                                        <h:outputText value="#{item.productId.price}">
+                                                            <f:convertNumber type="currency" currencySymbol="₹"/>
+                                                        </h:outputText>
+                                                    </span>
+                                                </h:panelGroup>
+                                            </div>
+
+                                            <!-- DATE ADDED -->
+                                            <p class="text-muted small mb-3">
+                                                Added on
+                                                <h:outputText value="#{item.createdAt}">
+                                                    <f:convertDateTime pattern="dd MMM yyyy"/>
+                                                </h:outputText>
+                                            </p>
+
+                                            <!-- ADD TO CART -->
+                                            <h:commandButton value="Add to Cart"
+                                                             action="#{cartBean.addToCart(item.productId.productId, 1)}"
+                                                             styleClass="btn btn-primary-custom w-100 mb-2"
+                                                             disabled="#{item.productId.stockQuantity == 0}">
+                                                <i class="bi bi-cart-plus me-1"></i>
+                                            </h:commandButton>
+
+                                            <!-- VIEW DETAILS -->
+                                            <h:link outcome="/shop/product-detail"
+                                                    styleClass="btn btn-outline-custom w-100">
+                                                <f:param name="id" value="#{item.productId.productId}" />
+                                                View Details
+                                            </h:link>
+
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            </ui:repeat>
+
+                        </div>
+
+                    </h:panelGroup>
+
+                </h:panelGroup>
+            </h:form>
+        </div>
+
+    </ui:define>
+
+</ui:composition>
+</html>

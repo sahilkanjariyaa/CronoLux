@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+    <ui:composition template="/templates/admin-layout.xhtml">
+
+        <ui:define name="title">Product Management</ui:define>
+
+        <ui:define name="content">
+
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="bi bi-box-seam-fill me-2"></i>Product Management
+                </h2>
+
+                <!-- Bootstrap-looking JSF button (preserves design, fixes stale form issue) -->
+                <h:form id="openAddForm" styleClass="d-inline">
+                    <h:commandButton value="Add New Product"
+                                     styleClass="btn btn-gradient"
+                                     action="#{productManagementBean.prepareNewProduct}">
+                        <f:ajax render="addProductForm" onevent="openAddProductModal"/>
+                    </h:commandButton>
+                </h:form>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h:form id="searchForm">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-10">
+                                <label class="form-label">Search Products</label>
+                                <h:inputText value="#{productManagementBean.searchKeyword}" 
+                                             styleClass="form-control"/>
+                            </div>
+
+                            <div class="col-md-2">
+                                <h:commandButton value="Search" 
+                                                 styleClass="btn btn-primary w-100"
+                                                 action="#{productManagementBean.searchProducts}">
+                                    <f:ajax execute="@form" render="productsForm"/>
+                                </h:commandButton>
+                            </div>
+
+                        </div>
+                    </h:form>
+                </div>
+            </div>
+
+            <!-- Products Table -->
+            <div class="card">
+                <div class="card-body">
+
+                    <div class="table-responsive">
+                        <h:form id="productsForm">
+
+                            <h:dataTable value="#{productManagementBean.productsList}" 
+                                         var="product"
+                                         styleClass="table table-hover align-middle"
+                                         headerClass="table-light">
+
+                                <!-- ID -->
+                                <h:column>
+                                    <f:facet name="header">ID</f:facet>
+                                    <span class="badge bg-secondary">#{product.productId}</span>
+                                </h:column>
+
+                                <!-- Name -->
+                                <h:column>
+                                    <f:facet name="header">Product Name</f:facet>
+                                    <strong>#{product.productName}</strong><br/>
+                                    <small class="text-muted">SKU: #{product.sku}</small>
+                                </h:column>
+
+                                <!-- Category -->
+                                <h:column>
+                                    <f:facet name="header">Category</f:facet>
+                                        #{product.categoryId != null ? product.categoryId.categoryName : 'N/A'}
+                                </h:column>
+
+                                <!-- Brand -->
+                                <h:column>
+                                    <f:facet name="header">Brand</f:facet>
+                                        #{product.brandId != null ? product.brandId.brandName : 'N/A'}
+                                </h:column>
+
+                                <!-- Price -->
+                                <h:column>
+                                    <f:facet name="header">Price</f:facet>
+                                    <h:outputText value="#{product.price}">
+                                        <f:convertNumber type="currency" currencySymbol="₹"/>
+                                    </h:outputText>
+                                    <br/>
+                                    <h:outputText value="#{product.discountPrice}"
+                                                  rendered="#{product.discountPrice != null and product.discountPrice > 0}"
+                                                  styleClass="text-danger small">
+                                        <f:convertNumber type="currency" currencySymbol="₹"/>
+                                    </h:outputText>
+                                </h:column>
+
+                                <!-- Stock -->
+                                <h:column>
+                                    <f:facet name="header">Stock</f:facet>
+                                    <span class="badge #{product.stockQuantity > 10 ? 'bg-success' : (product.stockQuantity > 0 ? 'bg-warning text-dark' : 'bg-danger')}">
+                                        #{product.stockQuantity} units
+                                    </span>
+                                </h:column>
+
+                                <!-- Status -->
+                                <h:column>
+                                    <f:facet name="header">Status</f:facet>
+                                    <span class="badge #{product.isActive ? 'bg-success' : 'bg-secondary'}">
+                                        #{product.isActive ? 'Active' : 'Inactive'}
+                                    </span>
+                                </h:column>
+
+                                <!-- Actions -->
+                                <h:column>
+                                    <f:facet name="header">Actions</f:facet>
+
+                                    <div class="btn-group-vertical btn-group-sm">
+
+                                        <!-- Edit -->
+                                        <h:commandButton value="Edit"
+                                                         styleClass="btn btn-outline-primary"
+                                                         action="#{productManagementBean.prepareEditProduct}">
+                                            <f:setPropertyActionListener target="#{productManagementBean.selectedProduct}" 
+                                                                         value="#{product}"/>
+                                            <f:ajax execute="@this" render=":editProductForm"
+                                                    onevent="openEditProductModalAfterAjax"/>
+                                        </h:commandButton>
+
+                                        <!-- Disable / Enable -->
+                                        <h:commandButton value="#{product.isActive ? 'Disable' : 'Enable'}"
+                                                         styleClass="btn btn-outline-warning"
+                                                         action="#{productManagementBean.toggleProductStatus(product.productId)}">
+                                            <f:ajax execute="@this" render="productsForm"/>
+                                        </h:commandButton>
+
+
+                                        <!-- Delete -->
+                                        <h:commandButton value="Delete"
+                                                         styleClass="btn btn-outline-danger"
+                                                         action="#{productManagementBean.deleteProduct(product.productId)}"
+                                                         onclick="return confirm('Delete this product?');">
+                                            <f:ajax execute="@this" render="productsForm"/>
+                                        </h:commandButton>
+
+                                    </div>
+                                </h:column>
+
+                            </h:dataTable>
+
+                        </h:form>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Add Product Modal -->
+            <div class="modal fade" id="addProductModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-xl">
+                    <div class="modal-content">
+
+                        <!-- HEADER -->
+                        <div class="modal-header bg-gradient text-white">
+                            <h5 class="modal-title">
+                                <i class="bi bi-box-seam me-2"></i> Add New Product
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+
+                        <!-- ======= FORM START ======= -->
+                        <h:form id="addProductForm">
+
+                            <div class="modal-body">
+                                <div class="row g-3">
+
+                                    <!-- PRODUCT NAME -->
+                                    <div class="col-md-6">
+                                        <label class="form-label">Product Name *</label>
+                                        <h:inputText value="#{productManagementBean.newProduct.productName}"
+                                                     required="true"
+                                                     styleClass="form-control" />
+                                    </div>
+
+                                    <!-- SKU -->
+                                    <div class="col-md-6">
+                                        <label class="form-label">SKU</label>
+                                        <h:inputText value="#{productManagementBean.newProduct.sku}"
+                                                     styleClass="form-control" />
+                                    </div>
+
+                                    <!-- DESCRIPTION -->
+                                    <div class="col-12">
+                                        <label class="form-label">Description</label>
+                                        <h:inputTextarea value="#{productManagementBean.newProduct.description}"
+                                                         rows="3"
+                                                         styleClass="form-control" />
+                                    </div>
+
+                                    <!-- CATEGORY -->
+                                    <div class="col-md-4">
+                                        <label class="form-label">Category *</label>
+                                        <h:selectOneMenu value="#{productManagementBean.newCategoryId}"
+                                                         required="true"
+                                                         styleClass="form-select">
+                                            <f:selectItem itemValue="" itemLabel="-- Select Category --" />
+                                            <f:selectItems value="#{productManagementBean.categoriesList}"
+                                                           var="c"
+                                                           itemValue="#{c.categoryId}"
+                                                           itemLabel="#{c.categoryName}" />
+                                        </h:selectOneMenu>
+                                    </div>
+
+                                    <!-- Brand -->
+                                    <div class="col-md-4">
+                                        <label class="form-label">Brand *</label>
+                                        <h:selectOneMenu value="#{productManagementBean.newBrandId}"
+                                                         required="true"
+                                                         styleClass="form-select">
+                                            <f:selectItem itemValue="" itemLabel="-- Select Brand --"/>
+                                            <f:selectItems value="#{productManagementBean.brandsList}"
+                                                           var="brand"
+                                                           itemValue="#{brand.brandId}"
+                                                           itemLabel="#{brand.brandName}"/>
+                                        </h:selectOneMenu>
+                                    </div>
+
+                                    <!-- Gender -->
+                                    <div class="col-md-4">
+                                        <label class="form-label">Gender</label>
+                                        <h:selectOneMenu value="#{productManagementBean.newProduct.gender}" 
+                                                         styleClass="form-select">
+                                            <f:selectItem itemValue="MALE" itemLabel="Male"/>
+                                            <f:selectItem itemValue="FEMALE" itemLabel="Female"/>
+                                            <f:selectItem itemValue="UNISEX" itemLabel="Unisex"/>
+                                        </h:selectOneMenu>
+                                    </div>
+
+                                    <!-- Price -->
+                                    <div class="col-md-3">
+                                        <label class="form-label">Price *</label>
+                                        <h:inputText value="#{productManagementBean.newProduct.price}" 
+                                                     styleClass="form-control" required="true">
+                                            <f:convertNumber type="number" minFractionDigits="2"/>
+                                        </h:inputText>
+                                    </div>
+
+                                    <!-- Discount Price -->
+                                    <div class="col-md-3">
+                                        <label class="form-label">Discount Price</label>
+                                        <h:inputText value="#{productManagementBean.newProduct.discountPrice}" 
+                                                     styleClass="form-control">
+                                            <f:convertNumber type="number" minFractionDigits="2"/>
+                                        </h:inputText>
+                                    </div>
+
+                                    <!-- Stock -->
+                                    <div class="col-md-3">
+                                        <label class="form-label">Stock Quantity *</label>
+                                        <h:inputText value="#{productManagementBean.newProduct.stockQuantity}" 
+                                                     styleClass="form-control" required="true"/>
+                                    </div>
+
+                                    <!-- Movement -->
+                                    <div class="col-md-3">
+                                        <label class="form-label">Movement Type</label>
+                                        <h:inputText value="#{productManagementBean.newProduct.movementType}" 
+                                                     styleClass="form-control"/>
+                                    </div>
+
+                                    <!-- Strap -->
+                                    <div class="col-md-4">
+                                        <label class="form-label">Strap Material</label>
+                                        <h:inputText value="#{productManagementBean.newProduct.strapMaterial}" 
+                                                     styleClass="form-control"/>
+                                    </div>
+
+                                    <!-- Case -->
+                                    <div class="col-md-4">
+                                        <label class="form-label">Case Material</label>
+                                        <h:inputText value="#{productManagementBean.newProduct.caseMaterial}" 
+                                                     styleClass="form-control"/>
+                                    </div>
+
+                                    <!-- Water Resistance -->
+                                    <div class="col-md-4">
+                                        <label class="form-label">Water Resistance</label>
+                                        <h:inputText value="#{productManagementBean.newProduct.waterResistance}" 
+                                                     styleClass="form-control"/>
+                                    </div>
+
+                                    <!-- Warranty -->
+                                    <div class="col-md-6">
+                                        <label class="form-label">Warranty Period</label>
+                                        <h:inputText value="#{productManagementBean.newProduct.warrantyPeriod}" 
+                                                     styleClass="form-control"/>
+                                    </div>
+
+                                    <!-- Active Checkbox -->
+                                    <div class="col-md-6">
+                                        <div class="form-check mt-4">
+                                            <h:selectBooleanCheckbox value="#{productManagementBean.newProduct.isActive}" 
+                                                                     styleClass="form-check-input" 
+                                                                     id="productActive"/>
+                                            <label class="form-check-label" for="productActive">
+                                                Active Product
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="modal-footer">
+
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+
+                                <h:commandButton value="Save Product" 
+                                                 styleClass="btn btn-gradient"
+                                                 action="#{productManagementBean.saveProduct}">
+                                    <f:ajax execute="@form" render="productsForm"
+                                            onevent="closeAddProductModalAfterAjax"/>
+                                </h:commandButton>
+
+                            </div>
+
+                        </h:form>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Edit Product Modal -->
+            <div class="modal fade" id="editProductModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-xl">
+                    <div class="modal-content">
+
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title">
+                                <i class="bi bi-pencil-square me-2"></i>Edit Product
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+
+                        <h:form id="editProductForm">
+
+                            <div class="modal-body">
+                                <div class="row g-3">
+
+                                    <!-- Product Name -->
+                                    <div class="col-md-6">
+                                        <label class="form-label">Product Name *</label>
+                                        <h:inputText value="#{productManagementBean.selectedProduct.productName}" 
+                                                     styleClass="form-control" required="true"/>
+                                    </div>
+
+                                    <!-- SKU -->
+                                    <div class="col-md-6">
+                                        <label class="form-label">SKU</label>
+                                        <h:inputText value="#{productManagementBean.selectedProduct.sku}" 
+                                                     styleClass="form-control"/>
+                                    </div>
+
+                                    <!-- Description -->
+                                    <div class="col-12">
+                                        <label class="form-label">Description</label>
+                                        <h:inputTextarea value="#{productManagementBean.selectedProduct.description}" 
+                                                         styleClass="form-control" rows="3"/>
+                                    </div>
+
+                                    <!-- Category -->
+                                    <div class="col-md-4">
+                                        <label class="form-label">Category *</label>
+                                        <h:selectOneMenu value="#{productManagementBean.selectedCategoryId}" 
+                                                         styleClass="form-select">
+                                            <f:selectItem itemValue="#{null}" itemLabel="-- Select Category --"/>
+                                            <f:selectItems value="#{productManagementBean.categoriesList}" 
+                                                           var="cat"
+                                                           itemValue="#{cat.categoryId}"
+                                                           itemLabel="#{cat.categoryName}"/>
+                                        </h:selectOneMenu>
+                                    </div>
+
+                                    <!-- Brand -->
+                                    <div class="col-md-4">
+                                        <label class="form-label">Brand *</label>
+                                        <h:selectOneMenu value="#{productManagementBean.selectedBrandId}" 
+                                                         styleClass="form-select">
+                                            <f:selectItem itemValue="#{null}" itemLabel="-- Select Brand --"/>
+                                            <f:selectItems value="#{productManagementBean.brandsList}" 
+                                                           var="brand"
+                                                           itemValue="#{brand.brandId}"
+                                                           itemLabel="#{brand.brandName}"/>
+                                        </h:selectOneMenu>
+                                    </div>
+
+                                    <!-- Gender -->
+                                    <div class="col-md-4">
+                                        <label class="form-label">Gender</label>
+                                        <h:selectOneMenu value="#{productManagementBean.selectedProduct.gender}" 
+                                                         styleClass="form-select">
+                                            <f:selectItem itemValue="MALE" itemLabel="Male"/>
+                                            <f:selectItem itemValue="FEMALE" itemLabel="Female"/>
+                                            <f:selectItem itemValue="UNISEX" itemLabel="Unisex"/>
+                                        </h:selectOneMenu>
+                                    </div>
+
+                                    <!-- Price -->
+                                    <div class="col-md-3">
+                                        <label class="form-label">Price *</label>
+                                        <h:inputText value="#{productManagementBean.selectedProduct.price}" 
+                                                     styleClass="form-control" required="true">
+                                            <f:convertNumber type="number" minFractionDigits="2"/>
+                                        </h:inputText>
+                                    </div>
+
+                                    <!-- Discount Price -->
+                                    <div class="col-md-3">
+                                        <label class="form-label">Discount Price</label>
+                                        <h:inputText value="#{productManagementBean.selectedProduct.discountPrice}" 
+                                                     styleClass="form-control">
+                                            <f:convertNumber type="number" minFractionDigits="2"/>
+                                        </h:inputText>
+                                    </div>
+
+                                    <!-- Stock -->
+                                    <div class="col-md-3">
+                                        <label class="form-label">Stock *</label>
+                                        <h:inputText value="#{productManagementBean.selectedProduct.stockQuantity}" 
+                                                     styleClass="form-control" required="true"/>
+                                    </div>
+
+                                    <!-- Movement -->
+                                    <div class="col-md-3">
+                                        <label class="form-label">Movement Type</label>
+                                        <h:inputText value="#{productManagementBean.selectedProduct.movementType}" 
+                                                     styleClass="form-control"/>
+                                    </div>
+
+                                    <!-- Strap -->
+                                    <div class="col-md-4">
+                                        <label class="form-label">Strap Material</label>
+                                        <h:inputText value="#{productManagementBean.selectedProduct.strapMaterial}" 
+                                                     styleClass="form-control"/>
+                                    </div>
+
+                                    <!-- Case -->
+                                    <div class="col-md-4">
+                                        <label class="form-label">Case Material</label>
+                                        <h:inputText value="#{productManagementBean.selectedProduct.caseMaterial}" 
+                                                     styleClass="form-control"/>
+                                    </div>
+
+                                    <!-- Water Resistance -->
+                                    <div class="col-md-4">
+                                        <label class="form-label">Water Resistance</label>
+                                        <h:inputText value="#{productManagementBean.selectedProduct.waterResistance}" 
+                                                     styleClass="form-control"/>
+                                    </div>
+
+                                    <!-- Warranty -->
+                                    <div class="col-md-6">
+                                        <label class="form-label">Warranty Period</label>
+                                        <h:inputText value="#{productManagementBean.selectedProduct.warrantyPeriod}" 
+                                                     styleClass="form-control"/>
+                                    </div>
+
+                                    <!-- Active Checkbox -->
+                                    <div class="col-md-6">
+                                        <div class="form-check mt-4">
+                                            <h:selectBooleanCheckbox value="#{productManagementBean.selectedProduct.isActive}" 
+                                                                     styleClass="form-check-input" 
+                                                                     id="editProductActive"/>
+                                            <label class="form-check-label" for="editProductActive">
+                                                Active
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="modal-footer">
+
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+
+                                <h:commandButton value="Update Product" 
+                                                 styleClass="btn btn-primary"
+                                                 action="#{productManagementBean.updateProduct}">
+                                    <f:ajax execute="@form" render="productsForm :editProductForm"
+                                            onevent="closeEditProductModalAfterAjax"/>
+                                </h:commandButton>
+
+                            </div>
+
+                        </h:form>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bootstrap Modal Scripts -->
+            <script>
+                function openAddProductModal(data) {
+                    if (data &amp;&amp; data.status === "success") {
+                        const modalEl = document.getElementById('addProductModal');
+                        if (!modalEl) {
+                            console.error("Add Product Modal element not found");
+                            return;
+                        }
+
+                        let modal = bootstrap.Modal.getInstance(modalEl);
+                        if (!modal) {
+                            modal = new bootstrap.Modal(modalEl, {backdrop: 'static', keyboard: false});
+                        }
+                        modal.show();
+                    }
+                }
+
+                function openEditProductModalAfterAjax(data) {
+                    if (data &amp;&amp; data.status === "success") {
+                        const modalEl = document.getElementById('editProductModal');
+                        if (!modalEl) return;
+                        let modal = bootstrap.Modal.getInstance(modalEl);
+                        if (!modal) modal = new bootstrap.Modal(modalEl);
+                        modal.show();
+                    }
+                }
+
+                function closeAddProductModalAfterAjax(data) {
+                    if (data &amp;&amp; data.status === "success") {
+                        const modalEl = document.getElementById('addProductModal');
+                        if (!modalEl) return;
+                        let modal = bootstrap.Modal.getInstance(modalEl);
+                        if (!modal) modal = new bootstrap.Modal(modalEl);
+                        modal.hide();
+
+                        // Cleanup backdrop &amp; body classes left by AJAX interactions
+                        document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+                        document.body.classList.remove('modal-open');
+                        document.body.style.paddingRight = "";
+                    }
+                }
+
+                function closeEditProductModalAfterAjax(data) {
+                    if (data &amp;&amp; data.status === "success") {
+                        const modalEl = document.getElementById('editProductModal');
+                        if (!modalEl) return;
+                        let modal = bootstrap.Modal.getInstance(modalEl);
+                        if (!modal) modal = new bootstrap.Modal(modalEl);
+                        modal.hide();
+
+                        document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+                        document.body.classList.remove('modal-open');
+                        document.body.style.paddingRight = "";
+                    }
+                }
+            </script>
+
+        </ui:define>
+
+    </ui:composition>
+
+</html>

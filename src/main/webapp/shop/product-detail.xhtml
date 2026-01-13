@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+    <ui:composition template="/templates/shop-layout.xhtml">
+        <ui:define name="title">#{productDetailBean.product.productName}</ui:define>
+
+        <ui:define name="content">
+            <section class="py-5">
+                <div class="container">
+                    <!-- Breadcrumb -->
+                    <nav aria-label="breadcrumb" class="mb-4">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><h:link outcome="/shop/index">Home</h:link></li>
+                            <li class="breadcrumb-item"><h:link outcome="/shop/products">Shop</h:link></li>
+                            <li class="breadcrumb-item active">#{productDetailBean.product.productName}</li>
+                        </ol>
+                    </nav>
+
+                    <div class="row g-5">
+                        <!-- Product Images -->
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-sm mb-4">
+                                <div class="card-body p-0">
+                                    <!-- Main Image -->
+                                    <div class="position-relative" style="height: 500px; overflow: hidden;">
+                                        <img id="mainImage" 
+                                             src="#{request.contextPath}/#{productDetailBean.selectedImage}" 
+                                             alt="#{productDetailBean.product.productName}"
+                                             style="width: 100%; height: 100%; object-fit: contain; cursor: zoom-in;"
+                                             onerror="this.src='#{request.contextPath}/resources/images/no-image.png'"/>
+
+                                        <!-- Sale Badge -->
+                                        <h:panelGroup rendered="#{productDetailBean.isOnSale()}">
+                                            <span class="badge position-absolute top-0 end-0 m-3" 
+                                                  style="background: #dc3545; font-size: 1.1rem; padding: 0.75rem 1rem;">
+                                                SALE -#{productDetailBean.discountPercentage}%
+                                            </span>
+                                        </h:panelGroup>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Thumbnail Images -->
+                            <h:panelGroup rendered="#{productDetailBean.productImages != null and productDetailBean.productImages.size() > 1}">
+                                <div class="d-flex gap-2 overflow-auto">
+                                    <h:form>
+                                        <ui:repeat value="#{productDetailBean.productImages}" var="img">
+                                            <h:commandLink action="#{productDetailBean.selectImage(img.imageUrl)}" 
+                                                           styleClass="border rounded p-1" 
+                                                           style="width: 100px; height: 100px; display: inline-block;">
+                                                <img src="#{request.contextPath}/#{img.imageUrl}" 
+                                                     style="width: 100%; height: 100%; object-fit: cover;"
+                                                     onerror="this.src='#{request.contextPath}/resources/images/no-image.png'"/>
+                                                <f:ajax render="@form"/>
+                                            </h:commandLink>
+                                        </ui:repeat>
+                                    </h:form>
+                                </div>
+                            </h:panelGroup>
+                        </div>
+
+                        <!-- Product Info -->
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <span class="badge" style="background: var(--secondary-color); font-size: 0.9rem;">
+                                    #{productDetailBean.product.brandId != null ? productDetailBean.product.brandId.brandName : 'ChronoLux'}
+                                </span>
+                            </div>
+
+                            <h1 class="mb-3" style="font-size: 2.5rem; font-weight: 700;">
+                                #{productDetailBean.product.productName}
+                            </h1>
+
+                            <!-- Rating -->
+                            <div class="mb-4">
+                                <span class="text-warning" style="font-size: 1.5rem;">
+                                    #{productDetailBean.getStarRating(productDetailBean.averageRating)}
+                                </span>
+
+                                <span class="ms-2 text-muted">
+                                    (#{productDetailBean.reviews != null ? productDetailBean.reviews.size() : 0} reviews)
+                                </span>
+                            </div>
+
+
+                            <!-- Price -->
+                            <div class="mb-4">
+                                <h:panelGroup rendered="#{productDetailBean.isOnSale()}">
+                                    <div>
+                                        <span class="text-decoration-line-through text-muted me-3" style="font-size: 1.5rem;">
+                                            <h:outputText value="#{productDetailBean.product.price}">
+                                                <f:convertNumber type="currency" currencySymbol="₹"/>
+                                            </h:outputText>
+                                        </span>
+                                        <span class="fw-bold" style="color: #dc3545; font-size: 2.5rem;">
+                                            <h:outputText value="#{productDetailBean.product.discountPrice}">
+                                                <f:convertNumber type="currency" currencySymbol="₹"/>
+                                            </h:outputText>
+                                        </span>
+                                    </div>
+                                    <p class="text-success fw-bold mt-2">You save: 
+                                        <h:outputText value="#{productDetailBean.product.price.subtract(productDetailBean.product.discountPrice)}">
+                                            <f:convertNumber type="currency" currencySymbol="₹"/>
+                                        </h:outputText>
+                                    </p>
+                                </h:panelGroup>
+
+                                <h:panelGroup rendered="#{!productDetailBean.isOnSale()}">
+                                    <span class="fw-bold" style="font-size: 2.5rem; color: var(--secondary-color);">
+                                        <h:outputText value="#{productDetailBean.product.price}">
+                                            <f:convertNumber type="currency" currencySymbol="₹"/>
+                                        </h:outputText>
+                                    </span>
+                                </h:panelGroup>
+                            </div>
+
+                            <!-- Stock Status -->
+                            <div class="mb-4">
+                                <h:panelGroup rendered="#{productDetailBean.isInStock()}">
+                                    <span class="badge bg-success" style="font-size: 1rem; padding: 0.5rem 1rem;">
+                                        <i class="bi bi-check-circle me-2"></i>In Stock (#{productDetailBean.product.stockQuantity} available)
+                                    </span>
+                                </h:panelGroup>
+
+                                <h:panelGroup rendered="#{!productDetailBean.isInStock()}">
+                                    <span class="badge bg-danger" style="font-size: 1rem; padding: 0.5rem 1rem;">
+                                        <i class="bi bi-x-circle me-2"></i>Out of Stock
+                                    </span>
+                                </h:panelGroup>
+                            </div>
+
+                            <!-- Description -->
+                            <div class="mb-4">
+                                <h5>Description</h5>
+                                <p class="text-muted" style="line-height: 1.8;">
+                                    #{productDetailBean.product.description != null ? productDetailBean.product.description : 'No description available.'}
+                                </p>
+                            </div>
+
+                            <!-- Specifications -->
+                            <div class="mb-4">
+                                <h5>Specifications</h5>
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <td class="text-muted" style="width: 40%;">Gender:</td>
+                                        <td class="fw-bold">#{productDetailBean.product.gender}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-muted">Movement:</td>
+                                        <td class="fw-bold">#{productDetailBean.product.movementType}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-muted">Case Material:</td>
+                                        <td class="fw-bold">#{productDetailBean.product.caseMaterial}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-muted">Strap Material:</td>
+                                        <td class="fw-bold">#{productDetailBean.product.strapMaterial}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-muted">Water Resistance:</td>
+                                        <td class="fw-bold">#{productDetailBean.product.waterResistance}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-muted">Warranty:</td>
+                                        <td class="fw-bold">#{productDetailBean.product.warrantyPeriod}</td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Add to Cart Form -->
+                            <h:form>
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-3">
+                                        <label class="form-label fw-bold">Quantity</label>
+                                        <h:inputText value="#{productDetailBean.quantity}" 
+                                                     styleClass="form-control form-control-lg text-center"
+                                                     disabled="#{!productDetailBean.isInStock()}">
+                                            <f:validateLongRange minimum="1" maximum="#{productDetailBean.product.stockQuantity}"/>
+                                        </h:inputText>
+                                    </div>
+
+                                    <div class="col-md-9">
+                                        <label class="form-label d-block"></label>
+                                        <h:commandButton value="Add to Cart" 
+                                                         action="#{productDetailBean.addToCart}"
+                                                         styleClass="btn btn-primary-custom btn-lg w-100"
+                                                         disabled="#{!productDetailBean.isInStock()}">
+                                            <i class="bi bi-cart-plus me-2"></i>
+                                        </h:commandButton>
+                                    </div>
+                                </div>
+                            </h:form>
+
+                            <!-- Features -->
+                            <div class="card border-0" style="background: var(--bg-cream);">
+                                <div class="card-body">
+                                    <div class="row text-center g-3">
+                                        <div class="col-4">
+                                            <i class="bi bi-truck" style="font-size: 2rem; color: var(--secondary-color);"></i>
+                                            <p class="small mb-0 mt-2">Free Shipping</p>
+                                        </div>
+                                        <div class="col-4">
+                                            <i class="bi bi-shield-check" style="font-size: 2rem; color: var(--secondary-color);"></i>
+                                            <p class="small mb-0 mt-2">Authentic</p>
+                                        </div>
+                                        <div class="col-4">
+                                            <i class="bi bi-arrow-clockwise" style="font-size: 2rem; color: var(--secondary-color);"></i>
+                                            <p class="small mb-0 mt-2">Easy Returns</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reviews Section -->
+                    <div class="mt-5">
+                        <h3 class="mb-4">Customer Reviews</h3>
+                        <div class="mt-5">
+                            <!-- Write Review Button -->
+                            <div class="mb-4">
+                                <h:form>
+                                    <h:link outcome="/shop/review"
+                                            styleClass="btn btn-outline-warning btn-lg">
+                                        Write a Review
+                                        <f:param name="productId"
+                                                 value="#{productDetailBean.product.productId}" />
+                                    </h:link>
+
+                                </h:form>
+                            </div>
+                        </div>
+                        <!-- EXISTING review display code stays unchanged -->
+
+
+                        <h:panelGroup rendered="#{productDetailBean.reviews != null and !productDetailBean.reviews.isEmpty()}">
+                            <div class="row g-4">
+                                <ui:repeat value="#{productDetailBean.reviews}" var="review">
+                                    <div class="col-md-6">
+                                        <div class="card border-0 shadow-sm">
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between mb-2">
+                                                    <strong>#{review.userId.fullName}</strong>
+                                                    <span class="text-warning">
+                                                        #{productDetailBean.getStarRating(review.rating)}
+                                                    </span>
+                                                </div>
+                                                <p class="text-muted mb-2">#{review.comment}</p>
+                                                <small class="text-muted">
+                                                    <h:outputText value="#{review.createdAt}">
+                                                        <f:convertDateTime pattern="MMM dd, yyyy"/>
+                                                    </h:outputText>
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </ui:repeat>
+                            </div>
+                        </h:panelGroup>
+
+                        <h:panelGroup rendered="#{productDetailBean.reviews == null or productDetailBean.reviews.isEmpty()}">
+                            <div class="text-center py-5">
+                                <i class="bi bi-chat-quote" style="font-size: 3rem; color: var(--text-light);"></i>
+                                <p class="mt-3 text-muted">No reviews yet. Be the first to review this product!</p>
+                            </div>
+                        </h:panelGroup>
+                    </div>
+                </div>
+            </section>
+        </ui:define>
+    </ui:composition>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+<ui:composition template="/templates/admin-layout.xhtml">
+
+    <ui:define name="title">Brand Management</ui:define>
+
+    <ui:define name="content">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="bi bi-award-fill me-2"></i>Brand Management
+            </h2>
+
+            <button type="button" class="btn btn-gradient"
+                    data-bs-toggle="modal" data-bs-target="#addBrandModal"
+                    onclick="clearBrandModal()">
+                <i class="bi bi-plus-circle me-2"></i>Add New Brand
+            </button>
+        </div>
+
+        <!-- WRAPPER REQUIRED FOR AJAX REFRESH -->
+        <h:panelGroup id="brandsGrid">
+
+            <div class="row g-4">
+
+                <ui:repeat value="#{brandManagementBean.brandsList}" var="brand">
+
+                    <div class="col-md-4 mt-3">
+
+                        <h:form id="brandForm_#{brand.brandId}">
+
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <div>
+                                            <h5 class="card-title mb-1">
+                                                <i class="bi bi-award-fill text-warning me-2"></i>
+                                                #{brand.brandName}
+                                            </h5>
+                                            <span class="badge bg-secondary">ID: #{brand.brandId}</span>
+                                        </div>
+                                    </div>
+
+                                    <p class="card-text text-muted">
+                                        #{brand.description != null ? brand.description : 'No description available'}
+                                    </p>
+
+                                    <div class="btn-group btn-group-sm w-100" role="group">
+
+                                        <!-- EDIT -->
+                                        <h:commandButton value="Edit"
+                                                         styleClass="btn btn-outline-primary"
+                                                         action="#{brandManagementBean.prepareEditBrand(brand)}">
+                                            <f:ajax execute="@this"
+                                                    render=":addBrandForm"
+                                                    onevent="openBrandModal"/>
+                                        </h:commandButton>
+
+                                        <!-- DELETE -->
+                                        <h:commandButton value="Delete"
+                                                         styleClass="btn btn-outline-danger"
+                                                         action="#{brandManagementBean.deleteBrand(brand.brandId)}"
+                                                         onclick="return confirm('Delete this brand?');">
+                                            <f:ajax execute="@this"
+                                                    render=":brandsGrid"/>
+                                        </h:commandButton>
+
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </h:form>
+
+                    </div>
+
+                </ui:repeat>
+
+            </div>
+
+        </h:panelGroup>
+
+        <!-- ================== ADD / EDIT BRAND MODAL ================== -->
+
+        <div class="modal fade" id="addBrandModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+
+                    <div class="modal-header bg-gradient text-white">
+                        <h5 class="modal-title">
+                            <i class="bi bi-award me-2"></i>Add / Edit Brand
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <h:form id="addBrandForm">
+
+                        <div class="modal-body">
+
+                            <div class="mb-3">
+                                <label class="form-label">Brand Name *</label>
+                                <h:inputText value="#{brandManagementBean.newBrand.brandName}"
+                                             styleClass="form-control"
+                                             required="true"/>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Description</label>
+                                <h:inputTextarea value="#{brandManagementBean.newBrand.description}"
+                                                 styleClass="form-control"
+                                                 rows="4"/>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+
+                            <h:commandButton value="Save Brand"
+                                             styleClass="btn btn-gradient"
+                                             action="#{brandManagementBean.saveBrand}">
+                                <f:ajax execute="@form"
+                                        render=":brandsGrid"
+                                        onevent="closeBrandModal"/>
+                            </h:commandButton>
+
+                        </div>
+
+                    </h:form>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ================== JAVASCRIPT ================== -->
+
+        <script>
+            function openBrandModal(data) {
+                if (data.status === "success") {
+                    let modal = new bootstrap.Modal(document.getElementById("addBrandModal"));
+                    modal.show();
+                }
+            }
+
+            function closeBrandModal(data) {
+                if (data.status === "success") {
+                    let modalElement = document.getElementById("addBrandModal");
+                    let modal = bootstrap.Modal.getInstance(modalElement);
+                    if (modal) modal.hide();
+                }
+            }
+
+            function clearBrandModal() {
+                let form = document.getElementById("addBrandForm");
+                if (form) form.reset();
+            }
+        </script>
+
+    </ui:define>
+
+</ui:composition>
+
+</html>

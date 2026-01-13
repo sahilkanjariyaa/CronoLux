@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/templates/shop-layout.xhtml">
+
+    <ui:define name="title">My Account</ui:define>
+
+    <ui:define name="content">
+
+        <!-- Page Header -->
+        <section style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); padding: 3rem 0; color: white; margin-bottom: 3rem;">
+            <div class="container">
+                <h1 style="font-size: 2.5rem; font-weight: 700;">My Account</h1>
+                <p>Welcome back, #{userAuthBean.loggedInUser.fullName}</p>
+            </div>
+        </section>
+
+        <div class="container my-5">
+            <div class="row">
+
+                <!-- Sidebar -->
+                <div class="col-lg-3 mb-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+
+                            <!-- Profile header -->
+                            <div class="text-center mb-4 pb-3 border-bottom">
+                                <div class="rounded-circle bg-secondary text-white d-inline-flex align-items-center justify-content-center mb-3"
+                                     style="width: 80px; height: 80px; font-size: 2rem;">
+                                    #{userAuthBean.loggedInUser.fullName.substring(0,1)}
+                                </div>
+
+                                <h5 class="mb-1">#{userAuthBean.loggedInUser.fullName}</h5>
+                                <p class="text-muted small mb-0">#{userAuthBean.loggedInUser.email}</p>
+                            </div>
+
+                            <!-- Navigation -->
+                            <ul class="nav flex-column">
+                                <li class="nav-item mb-2">
+                                    <a class="nav-link active" href="#" data-tab="dashboard">
+                                        <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                                    </a>
+                                </li>
+
+                                <li class="nav-item mb-2">
+                                    <a class="nav-link" href="#" data-tab="orders">
+                                        <i class="bi bi-box-seam me-2"></i> My Orders
+                                    </a>
+                                </li>
+
+                                <li class="nav-item mb-2">
+                                    <a class="nav-link" href="#" data-tab="wishlist">
+                                        <i class="bi bi-heart me-2"></i> Wishlist
+                                    </a>
+                                </li>
+
+                                <li class="nav-item mb-2">
+                                    <a class="nav-link" href="#" data-tab="addresses">
+                                        <i class="bi bi-geo-alt me-2"></i> Addresses
+                                    </a>
+                                </li>
+
+                                <li class="nav-item mb-2">
+                                    <a class="nav-link" href="#" data-tab="profile">
+                                        <i class="bi bi-person me-2"></i> Profile
+                                    </a>
+                                </li>
+
+                                <li class="nav-item mb-2">
+                                    <a class="nav-link" href="#" data-tab="security">
+                                        <i class="bi bi-shield-lock me-2"></i> Security
+                                    </a>
+                                </li>
+
+                                <!-- Logout -->
+                                <li class="nav-item">
+                                    <h:form>
+                                        <h:commandLink action="#{userAuthBean.logout}" styleClass="nav-link text-danger">
+                                            <i class="bi bi-box-arrow-right me-2"></i> Logout
+                                        </h:commandLink>
+                                    </h:form>
+                                </li>
+                            </ul>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT CONTENT -->
+                <div class="col-lg-9">
+
+                    <!-- DASHBOARD SECTION -->
+                    <div id="dashboard-content" class="tab-content-section">
+
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-4">
+                                <div class="card border-0 shadow-sm text-center p-4">
+                                    <i class="bi bi-box-seam mb-3" style="font-size: 3rem; color: var(--secondary-color);"></i>
+                                    <h3 class="mb-1">#{accountBean.totalOrders}</h3>
+                                    <p class="text-muted mb-0">Total Orders</p>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="card border-0 shadow-sm text-center p-4">
+                                    <i class="bi bi-heart mb-3" style="font-size: 3rem; color: var(--secondary-color);"></i>
+                                    <h3 class="mb-1">#{accountBean.wishlistCount}</h3>
+                                    <p class="text-muted mb-0">Wishlist Items</p>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="card border-0 shadow-sm text-center p-4">
+                                    <i class="bi bi-wallet2 mb-3" style="font-size: 3rem; color: var(--secondary-color);"></i>
+                                    <h3 class="mb-1">
+                                        <h:outputText value="#{accountBean.totalSpent}">
+                                            <f:convertNumber type="currency" currencySymbol="₹"/>
+                                        </h:outputText>
+                                    </h3>
+                                    <p class="text-muted mb-0">Total Spent</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Orders -->
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-white py-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0">Recent Orders</h5>
+                                    <h:link outcome="/shop/orders" styleClass="btn btn-sm btn-outline-custom">View All</h:link>
+                                </div>
+                            </div>
+
+                            <div class="card-body">
+                                <ui:repeat value="#{accountBean.recentOrders}" var="order">
+
+                                    <div class="border-bottom pb-3 mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+
+                                            <div>
+                                                <h6 class="mb-1">Order ##{order.orderId}</h6>
+                                                <small class="text-muted">
+                                                    <h:outputText value="#{order.orderDate}">
+                                                        <f:convertDateTime pattern="dd MMM yyyy"/>
+                                                    </h:outputText>
+                                                </small>
+                                            </div>
+
+                                            <div class="text-end">
+                                                <p class="mb-1 fw-bold">
+                                                    <h:outputText value="#{order.totalAmount}">
+                                                        <f:convertNumber type="currency" currencySymbol="₹"/>
+                                                    </h:outputText>
+                                                </p>
+
+                                                <span class="badge bg-info">#{order.status}</span>
+                                            </div>
+
+                                        </div>
+
+                                        <p class="mb-2 small">#{order.itemCount} items</p>
+
+                                        <h:link outcome="/shop/order-detail" styleClass="btn btn-sm btn-outline-custom">
+                                            <f:param name="id" value="#{order.orderId}"/>
+                                            View Details
+                                        </h:link>
+
+                                    </div>
+
+                                </ui:repeat>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- PROFILE SECTION -->
+                    <div id="profile-content" class="tab-content-section" style="display:none;">
+
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-white py-3">
+                                <h5 class="mb-0">Edit Profile</h5>
+                            </div>
+
+                            <div class="card-body">
+                                <h:form>
+                                    <div class="row g-3">
+
+                                        <div class="col-md-6">
+                                            <label class="form-label">First Name</label>
+                                            <h:inputText value="#{accountBean.firstName}" styleClass="form-control"/>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label">Last Name</label>
+                                            <h:inputText value="#{accountBean.lastName}" styleClass="form-control"/>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label">Email</label>
+                                            <h:inputText value="#{accountBean.email}" readonly="true" styleClass="form-control"/>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label">Phone</label>
+                                            <h:inputText value="#{accountBean.phone}" styleClass="form-control"/>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label">Date of Birth</label>
+                                            <h:inputText value="#{accountBean.dateOfBirth}" styleClass="form-control">
+                                                <f:convertDateTime pattern="yyyy-MM-dd"/>
+                                            </h:inputText>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label">Gender</label>
+                                            <h:selectOneMenu value="#{accountBean.gender}" styleClass="form-select">
+                                                <f:selectItem itemValue="Male" itemLabel="Male"/>
+                                                <f:selectItem itemValue="Female" itemLabel="Female"/>
+                                                <f:selectItem itemValue="Other" itemLabel="Other"/>
+                                            </h:selectOneMenu>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <h:commandButton value="Update Profile"
+                                                             action="#{accountBean.updateProfile}"
+                                                             styleClass="btn btn-primary-custom"/>
+                                        </div>
+
+                                    </div>
+                                </h:form>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- EMPTY SECTIONS (needed for JS tabs) -->
+                    <div id="orders-content" class="tab-content-section" style="display:none;">
+                        <h3>Orders</h3>
+                        <p>Your order history will appear here.</p>
+                    </div>
+
+                    <div id="wishlist-content" class="tab-content-section" style="display:none;">
+                        <h3>Wishlist</h3>
+                    </div>
+
+                    <div id="addresses-content" class="tab-content-section" style="display:none;">
+                        <h3>Addresses</h3>
+                    </div>
+
+                    <div id="security-content" class="tab-content-section" style="display:none;">
+                        <h3>Security Settings</h3>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- JAVASCRIPT FOR TABS -->
+        <script>
+            document.querySelectorAll('[data-tab]').forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+
+                    document.querySelectorAll('.tab-content-section')
+                        .forEach(section => section.style.display = 'none');
+
+                    const tab = this.getAttribute('data-tab');
+                    const content = document.getElementById(tab + '-content');
+                    if (content) content.style.display = 'block';
+                });
+            });
+        </script>
+
+        <!-- STYLE (unchanged) -->
+        <style>
+            .nav-link {
+                color: var(--text-dark);
+                padding: 0.75rem 1rem;
+                border-radius: 8px;
+                transition: all 0.3s;
+            }
+            .nav-link:hover,
+            .nav-link.active {
+                background: var(--bg-cream);
+                color: var(--secondary-color);
+            }
+        </style>
+
+    </ui:define>
+
+</ui:composition>
+</html>

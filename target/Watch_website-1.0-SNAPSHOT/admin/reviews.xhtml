@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+    <ui:composition template="/templates/admin-layout.xhtml">
+        <ui:define name="title">Review Management</ui:define>
+        
+        <ui:define name="content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="bi bi-star-fill me-2"></i>Review Management
+                </h2>
+                <div>
+                    <span class="badge bg-warning text-dark me-2" style="font-size: 1rem;">
+                        #{reviewManagementBean.pendingReviewsList.size()} Pending Reviews
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Filter -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h:form id="filterForm">
+                        <div class="form-check form-switch">
+                            <h:selectBooleanCheckbox value="#{reviewManagementBean.showPendingOnly}" 
+                                                   styleClass="form-check-input"
+                                                   id="pendingFilter">
+                                <f:ajax event="change" listener="#{reviewManagementBean.togglePendingFilter}" render="reviewsForm"/>
+                            </h:selectBooleanCheckbox>
+                            <label class="form-check-label" for="pendingFilter">
+                                <strong>Show Pending Reviews Only</strong>
+                            </label>
+                        </div>
+                    </h:form>
+                </div>
+            </div>
+            
+            <!-- Reviews List -->
+            <h:form id="reviewsForm">
+                <div class="row g-4">
+                    <ui:repeat value="#{reviewManagementBean.reviewsList}" var="review">
+                        <div class="col-lg-6">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <div>
+                                            <h:outputText value="#{reviewManagementBean.getStatusBadgeClass(review.status)}" 
+                                                        styleClass="#{reviewManagementBean.getStatusBadgeClass(review.status)}">
+                                                #{review.status}
+                                            </h:outputText>
+                                        </div>
+                                        <div class="text-warning" style="font-size: 1.2rem;">
+                                            #{reviewManagementBean.getStarRating(review.rating)}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <strong>Product:</strong> 
+                                        #{review.productId.productName}
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <strong>Customer:</strong> 
+                                        #{review.userId.fullName}
+                                        <br/>
+                                        <small class="text-muted">#{review.userId.email}</small>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <strong>Review:</strong>
+                                        <p class="mt-2 text-muted">
+                                            #{review.comment != null ? review.comment : 'No comment provided'}
+                                        </p>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar me-1"></i>
+                                            <h:outputText value="#{review.createdAt}">
+                                                <f:convertDateTime pattern="dd/MM/yyyy HH:mm"/>
+                                            </h:outputText>
+                                        </small>
+                                    </div>
+                                    
+                                    <div class="btn-group w-100" role="group">
+                                        <h:commandButton value="Approve" 
+                                                       styleClass="btn btn-success"
+                                                       rendered="#{review.status != 'APPROVED'}"
+                                                       action="#{reviewManagementBean.approveReview(review.reviewId)}">
+                                            <f:ajax render="reviewsForm" execute="@this"/>
+                                        </h:commandButton>
+                                        
+                                        <h:commandButton value="Reject" 
+                                                       styleClass="btn btn-warning"
+                                                       rendered="#{review.status != 'REJECTED'}"
+                                                       action="#{reviewManagementBean.rejectReview(review.reviewId)}">
+                                            <f:ajax render="reviewsForm" execute="@this"/>
+                                        </h:commandButton>
+                                        
+                                        <h:commandButton value="Delete" 
+                                                       styleClass="btn btn-danger"
+                                                       action="#{reviewManagementBean.deleteReview(review.reviewId)}"
+                                                       onclick="return confirm('Delete this review permanently?');">
+                                            <f:ajax render="reviewsForm" execute="@this"/>
+                                        </h:commandButton>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </ui:repeat>
+                </div>
+            </h:form>
+        </ui:define>
+    </ui:composition>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+    <ui:composition template="/templates/shop-layout.xhtml">
+        <ui:define name="title">Create Account - ChronoLux</ui:define>
+
+        <ui:define name="content">
+            <section class="py-5" style="min-height: 80vh; display: flex; align-items: center; background: linear-gradient(135deg, #faf8f5 0%, #ffffff 100%);">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-6 col-md-8">
+                            <!-- Registration Card -->
+                            <div class="card border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+                                <!-- Card Header with Gradient -->
+                                <div class="text-center py-5" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white;">
+                                    <div class="mb-3">
+                                        <i class="bi bi-person-plus" style="font-size: 4rem; color: var(--secondary-color);"></i>
+                                    </div>
+                                    <h2 style="font-family: 'Playfair Display', serif; font-weight: 700; margin-bottom: 0.5rem;">
+                                        Join ChronoLux
+                                    </h2>
+                                    <p style="opacity: 0.9; margin-bottom: 0;">Create your account and start shopping</p>
+                                </div>
+
+                                <!-- Card Body -->
+                                <div class="card-body p-5">
+                                    <h:form id="registerForm">
+                                        <!-- Full Name -->
+                                        <div class="mb-4">
+                                            <label class="form-label fw-bold">
+                                                <i class="bi bi-person me-2" style="color: var(--secondary-color);"></i>
+                                                Full Name *
+                                            </label>
+                                            <h:inputText value="#{userAuthBean.regFullName}" 
+                                                         styleClass="form-control form-control-lg"
+                                                         required="true"
+                                                         requiredMessage="Full name is required"
+                                                         id="fullName">
+                                                <f:validateLength minimum="3" maximum="100"/>
+                                                <f:ajax event="blur" render="fullNameMsg"/>
+                                            </h:inputText>
+                                            <h:message for="fullName" id="fullNameMsg" styleClass="text-danger small mt-1"/>
+                                        </div>
+
+                                        <!-- Email -->
+                                        <div class="mb-4">
+                                            <label class="form-label fw-bold">
+                                                <i class="bi bi-envelope me-2" style="color: var(--secondary-color);"></i>
+                                                Email Address *
+                                            </label>
+                                            <h:inputText value="#{userAuthBean.regEmail}"
+                                                         styleClass="form-control form-control-lg"
+                                                         required="true"
+                                                         requiredMessage="Email is required"
+                                                         validatorMessage="Please enter a valid email address"
+                                                         id="email">
+
+                                                <f:validateRegex pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"/>
+                                                <f:ajax event="blur" render="emailMsg"/>
+
+                                            </h:inputText>
+
+                                            <h:message for="email" id="emailMsg" styleClass="text-danger small mt-1"/>
+
+                                        </div>
+
+                                        <!-- Phone -->
+                                        <div class="mb-4">
+                                            <label class="form-label fw-bold">
+                                                <i class="bi bi-telephone me-2" style="color: var(--secondary-color);"></i>
+                                                Phone Number (Optional)
+                                            </label>
+                                            <h:inputText value="#{userAuthBean.regPhone}" 
+                                                         styleClass="form-control form-control-lg"
+                                                         id="phone">
+                                                <f:ajax event="blur" render="phoneMsg"/>
+                                            </h:inputText>
+                                            <h:message for="phone" id="phoneMsg" styleClass="text-danger small mt-1"/>
+                                        </div>
+
+                                        <!-- Password Row -->
+                                        <div class="row">
+                                            <div class="col-md-6 mb-4">
+                                                <label class="form-label fw-bold">
+                                                    <i class="bi bi-lock me-2" style="color: var(--secondary-color);"></i>
+                                                    Password *
+                                                </label>
+                                                <h:inputSecret value="#{userAuthBean.regPassword}" 
+                                                               styleClass="form-control form-control-lg"
+                                                               required="true"
+                                                               requiredMessage="Password is required"
+                                                               validatorMessage="Password must be 6-50 characters"
+                                                               id="password">
+
+                                                    <f:validateLength minimum="6" maximum="50"/>
+                                                    <f:ajax event="blur" render="passwordMsg"/>
+
+                                                </h:inputSecret>
+
+                                                <h:message for="password" id="passwordMsg" styleClass="text-danger small mt-1"/>
+
+                                                <small class="form-text text-muted">
+                                                    Minimum 6 characters
+                                                </small>
+                                            </div>
+
+                                            <div class="col-md-6 mb-4">
+                                                <label class="form-label fw-bold">
+                                                    <i class="bi bi-lock-fill me-2" style="color: var(--secondary-color);"></i>
+                                                    Confirm Password *
+                                                </label>
+                                                <h:inputSecret value="#{userAuthBean.regConfirmPassword}" 
+                                                               styleClass="form-control form-control-lg"
+                                                               required="true"
+                                                               requiredMessage="Please confirm your password"
+                                                               id="confirmPassword">
+                                                    <f:ajax event="blur" render="confirmPasswordMsg"/>
+                                                </h:inputSecret>
+                                                <h:message for="confirmPassword" id="confirmPasswordMsg" styleClass="text-danger small mt-1"/>
+                                            </div>
+                                        </div>
+
+                                        <!-- Terms and Conditions -->
+                                        <div class="mb-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="termsCheck" required="required"/>
+                                                <label class="form-check-label" for="termsCheck">
+                                                    I agree to the 
+                                                    <a href="#" style="color: var(--secondary-color); text-decoration: none;">
+                                                        Terms &amp; Conditions
+                                                    </a> 
+                                                    and 
+                                                    <a href="#" style="color: var(--secondary-color); text-decoration: none;">
+                                                        Privacy Policy
+                                                    </a>
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <!-- Newsletter Subscription -->
+                                        <div class="mb-4">
+                                            <div class="card border-0" style="background: var(--bg-cream); border-radius: 10px;">
+                                                <div class="card-body py-3">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" id="newsletterCheck" checked="checked"/>
+                                                        <label class="form-check-label" for="newsletterCheck">
+                                                            <strong>Subscribe to our newsletter</strong>
+                                                            <br/>
+                                                            <small class="text-muted">
+                                                                Get exclusive offers, early access to new collections, and luxury watch insights
+                                                            </small>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Register Button -->
+                                        <div class="d-grid mb-4">
+                                            <h:commandButton value="Create My Account" 
+                                                             action="#{userAuthBean.register}"
+                                                             styleClass="btn btn-primary-custom btn-lg"
+                                                             style="padding: 1rem; font-weight: 600; letter-spacing: 0.5px;">
+                                                <i class="bi bi-check-circle me-2"></i>
+                                            </h:commandButton>
+                                        </div>
+
+                                        <!-- Divider -->
+                                        <div class="position-relative text-center mb-4">
+                                            <hr style="border-color: #e0e0e0;"/>
+                                            <span style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 0 1rem; color: #666;">
+                                                or sign up with
+                                            </span>
+                                        </div>
+
+                                        <!-- Social Signup Buttons -->
+                                        <div class="row g-2 mb-4">
+                                            <div class="col-6">
+                                                <button type="button" class="btn btn-outline-dark w-100" style="border-radius: 10px;">
+                                                    <i class="bi bi-google me-2"></i>Google
+                                                </button>
+                                            </div>
+                                            <div class="col-6">
+                                                <button type="button" class="btn btn-outline-dark w-100" style="border-radius: 10px;">
+                                                    <i class="bi bi-facebook me-2"></i>Facebook
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Login Link -->
+                                        <div class="text-center">
+                                            <p class="text-muted mb-0">
+                                                Already have an account? 
+                                                <h:link outcome="/shop/login" 
+                                                        style="color: var(--secondary-color); font-weight: 600; text-decoration: none;">
+                                                    Sign In
+                                                    <i class="bi bi-arrow-right ms-1"></i>
+                                                </h:link>
+                                            </p>
+                                        </div>
+                                    </h:form>
+                                </div>
+                            </div>
+
+                            <!-- Benefits Section -->
+                            <div class="card border-0 shadow-sm mt-4" style="background: var(--bg-cream); border-radius: 15px;">
+                                <div class="card-body">
+                                    <h6 class="mb-3 fw-bold">Why Join ChronoLux?</h6>
+                                    <div class="row g-3 text-center">
+                                        <div class="col-4">
+                                            <i class="bi bi-gift" style="font-size: 2rem; color: var(--secondary-color);"></i>
+                                            <p class="small mb-0 mt-2">Exclusive Offers</p>
+                                        </div>
+                                        <div class="col-4">
+                                            <i class="bi bi-truck" style="font-size: 2rem; color: var(--secondary-color);"></i>
+                                            <p class="small mb-0 mt-2">Free Shipping</p>
+                                        </div>
+                                        <div class="col-4">
+                                            <i class="bi bi-star" style="font-size: 2rem; color: var(--secondary-color);"></i>
+                                            <p class="small mb-0 mt-2">Rewards Program</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Security Info -->
+                            <div class="text-center mt-4">
+                                <p class="text-muted small">
+                                    <i class="bi bi-shield-lock me-2"></i>
+                                    Your data is encrypted and securely stored
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <style>
+                .form-control:focus {
+                    border-color: var(--secondary-color);
+                    box-shadow: 0 0 0 0.2rem rgba(201, 169, 97, 0.25);
+                }
+
+                .btn-primary-custom:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 8px 20px rgba(201, 169, 97, 0.4);
+                }
+
+                .card {
+                    animation: fadeInUp 0.6s ease-out;
+                }
+
+                @keyframes fadeInUp {
+                    from {
+                        opacity: 0;
+                        transform: translateY(30px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+
+                .form-check-input:checked {
+                    background-color: var(--secondary-color);
+                    border-color: var(--secondary-color);
+                }
+            </style>
+        </ui:define>
+    </ui:composition>
+</html>

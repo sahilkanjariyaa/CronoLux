@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+    <ui:composition template="/templates/admin-layout.xhtml">
+        <ui:define name="title">Group Management</ui:define>
+        
+        <ui:define name="content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="bi bi-shield-fill me-2"></i>User Group Management
+                </h2>
+                <button type="button" class="btn btn-gradient" data-bs-toggle="modal" data-bs-target="#addGroupModal">
+                    <i class="bi bi-plus-circle me-2"></i>Add New Group
+                </button>
+            </div>
+            
+            <!-- Groups Grid -->
+            <div class="row g-4">
+                <h:form id="groupsForm">
+                    <ui:repeat value="#{groupManagementBean.groupsList}" var="group">
+                        <div class="col-md-4">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <div>
+                                            <h5 class="card-title mb-1">
+                                                <i class="bi bi-shield-fill me-2" 
+                                                   style="color: #{group.groupName == 'ADMIN' ? '#dc3545' : '#0d6efd'};"></i>
+                                                #{group.groupName}
+                                            </h5>
+                                            <span class="badge bg-secondary">ID: #{group.groupId}</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <p class="card-text text-muted mb-3">
+                                        #{group.description != null ? group.description : 'No description'}
+                                    </p>
+                                    
+                                    <div class="mb-3">
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar me-1"></i>
+                                            Created: 
+                                            <h:outputText value="#{group.createdAt}">
+                                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                            </h:outputText>
+                                        </small>
+                                    </div>
+                                    
+                                    <div class="btn-group btn-group-sm w-100" role="group">
+                                        <h:commandButton value="Edit" 
+                                                       styleClass="btn btn-outline-primary"
+                                                       action="#{groupManagementBean.prepareEditGroup(group)}">
+                                            <f:ajax render="@form" execute="@this"/>
+                                        </h:commandButton>
+                                        
+                                        <h:commandButton value="Delete" 
+                                                       styleClass="btn btn-outline-danger"
+                                                       action="#{groupManagementBean.deleteGroup(group.groupId)}"
+                                                       onclick="return confirm('Delete this group?');">
+                                            <f:ajax render="groupsForm" execute="@this"/>
+                                        </h:commandButton>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </ui:repeat>
+                </h:form>
+            </div>
+            
+            <!-- Add Group Modal -->
+            <div class="modal fade" id="addGroupModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header bg-gradient text-white">
+                            <h5 class="modal-title">
+                                <i class="bi bi-shield me-2"></i>Add New Group
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <h:form id="addGroupForm">
+                            <div class="modal-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Group Name *</label>
+                                    <h:inputText value="#{groupManagementBean.newGroup.groupName}" 
+                                               styleClass="form-control"
+                                                required="true"/>
+<!--                                               placeholder="e.g., ADMIN, USER, MANAGER"-->
+                                              
+                                    <small class="form-text text-muted">
+                                        Use uppercase (e.g., ADMIN, USER, CUSTOMER)
+                                    </small>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Description</label>
+                                    <h:inputTextarea value="#{groupManagementBean.newGroup.description}" 
+                                                   styleClass="form-control"
+                                                   rows="4" />
+<!--                                                   placeholder="Brief description of the group's purpose and permissions..."-->
+                                                  
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <h:commandButton value="Save Group" 
+                                               styleClass="btn btn-gradient"
+                                               action="#{groupManagementBean.saveGroup}">
+                                    <f:ajax execute="addGroupForm" render="groupsForm"/>
+                                </h:commandButton>
+                            </div>
+                        </h:form>
+                    </div>
+                </div>
+            </div>
+        </ui:define>
+    </ui:composition>
+</html>

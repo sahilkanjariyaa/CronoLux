@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+<ui:composition template="/templates/shop-layout.xhtml">
+
+    <ui:define name="title">My Orders</ui:define>
+
+    <ui:define name="content">
+
+        <!-- Header -->
+        <section style="background:linear-gradient(135deg,#1a1a2e,#16213e);
+                        padding:3rem 0;color:white;margin-bottom:3rem;">
+            <div class="container">
+                <h1>My Orders</h1>
+                <p>Track and manage your orders</p>
+            </div>
+        </section>
+
+        <div class="container my-5">
+
+            <!-- SINGLE FORM FOR ENTIRE PAGE -->
+            <h:form id="ordersForm">
+
+                <!-- FILTERS -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body row g-3 align-items-center">
+
+                        <div class="col-auto">
+                            <label>Status</label>
+                        </div>
+
+                        <div class="col-auto">
+                            <h:selectOneMenu value="#{ordersBean.filterStatus}"
+                                             styleClass="form-select">
+                                <f:selectItem itemValue="ALL" itemLabel="All"/>
+                                <f:selectItem itemValue="PENDING" itemLabel="Pending"/>
+                                <f:selectItem itemValue="PROCESSING" itemLabel="Processing"/>
+                                <f:selectItem itemValue="SHIPPED" itemLabel="Shipped"/>
+                                <f:selectItem itemValue="DELIVERED" itemLabel="Delivered"/>
+                                <f:selectItem itemValue="CANCELLED" itemLabel="Cancelled"/>
+                                <f:ajax execute="@this" render="ordersPanel pagination"/>
+                            </h:selectOneMenu>
+                        </div>
+
+                        <div class="col">
+                            <h:inputText value="#{ordersBean.searchQuery}"
+                                         styleClass="form-control"
+                                         />
+                        </div>
+
+                        <div class="col-auto">
+                            <h:commandButton value="Search"
+                                             action="#{ordersBean.searchOrders}"
+                                             styleClass="btn btn-primary-custom">
+                                <f:ajax render="ordersPanel pagination"/>
+                            </h:commandButton>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NO ORDERS -->
+                <h:panelGroup rendered="#{ordersBean.pageNumbers.size() == 0}">
+                    <div class="text-center py-5">
+                        <h3>No Orders Found</h3>
+                    </div>
+                </h:panelGroup>
+
+                <!-- ORDERS -->
+                <h:panelGroup id="ordersPanel">
+                    <ui:repeat value="#{ordersBean.orders}" var="order">
+
+                        <div class="card shadow-sm mb-4">
+
+                            <div class="card-header d-flex justify-content-between">
+                                <div>
+                                    <strong>Order ##{order.orderId}</strong><br/>
+                                    <small>
+                                        <h:outputText value="#{order.orderDate}">
+                                            <f:convertDateTime pattern="dd MMM yyyy"/>
+                                        </h:outputText>
+                                    </small>
+                                </div>
+
+                                <span class="badge #{ordersBean.getStatusBadgeClass(order.status)}">
+                                    #{order.status}
+                                </span>
+                            </div>
+
+                            <div class="card-body">
+
+                                <ui:repeat value="#{order.orderItems}" var="item">
+                                    <div class="row border-bottom mb-2 pb-2">
+                                        <div class="col-md-8">
+                                            #{item.product.productName} (Qty: #{item.quantity})
+                                        </div>
+                                        <div class="col-md-4 text-end">
+                                            ₹#{item.price}
+                                        </div>
+                                    </div>
+                                </ui:repeat>
+
+                                <div class="text-end mt-3">
+                                    <h:commandButton value="Cancel Order"
+                                                     action="#{ordersBean.cancelOrder(order.orderId)}"
+                                                     rendered="#{order.status eq 'PENDING'}"
+                                                     styleClass="btn btn-outline-danger btn-sm"
+                                                     onclick="return confirm('Cancel this order?')"/>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </ui:repeat>
+                </h:panelGroup>
+
+                <!-- PAGINATION -->
+                <h:panelGroup id="pagination">
+                    <nav>
+                        <ul class="pagination justify-content-center">
+
+                            <li class="page-item">
+                                <h:commandLink value="Previous"
+                                               action="#{ordersBean.previousPage}"
+                                               styleClass="page-link">
+                                    <f:ajax render="ordersPanel pagination"/>
+                                </h:commandLink>
+                            </li>
+
+                            <ui:repeat value="#{ordersBean.pageNumbers}" var="p">
+                                <li class="page-item #{ordersBean.currentPage == p ? 'active' : ''}">
+                                    <h:commandLink value="#{p}"
+                                                   action="#{ordersBean.goToPage(p)}"
+                                                   styleClass="page-link">
+                                        <f:ajax render="ordersPanel pagination"/>
+                                    </h:commandLink>
+                                </li>
+                            </ui:repeat>
+
+                            <li class="page-item">
+                                <h:commandLink value="Next"
+                                               action="#{ordersBean.nextPage}"
+                                               styleClass="page-link">
+                                    <f:ajax render="ordersPanel pagination"/>
+                                </h:commandLink>
+                            </li>
+
+                        </ul>
+                    </nav>
+                </h:panelGroup>
+
+            </h:form>
+
+        </div>
+    </ui:define>
+</ui:composition>
+</html>

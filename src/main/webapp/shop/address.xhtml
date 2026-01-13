@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/templates/shop-layout.xhtml">
+
+    <ui:define name="title">My Address</ui:define>
+
+    <ui:define name="content">
+
+        <section class="py-4 bg-light">
+            <div class="container">
+                <h2 class="fw-bold">Delivery Address</h2>
+                <p class="text-muted">Manage your shipping address</p>
+            </div>
+        </section>
+
+        <div class="container my-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+
+                    <h:form id="addressForm"
+                            styleClass="card shadow-sm p-4"
+                            prependId="false">
+
+                        <h:messages globalOnly="true"
+                                    styleClass="alert alert-danger mb-3"
+                                    rendered="#{facesContext.maximumSeverity != null}" />
+
+                        <!-- EMPTY CART WARNING -->
+                        <h:panelGroup rendered="#{empty cartBean.cartItems}">
+                            <div class="alert alert-warning mb-3">
+                                Your cart is empty. Please add products before checkout.
+                            </div>
+                        </h:panelGroup>
+
+                        <!-- Full Name -->
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <h:inputText id="fullName"
+                                         value="#{addressBean.address.fullName}"
+                                         required="true"
+                                         styleClass="form-control"
+                                         requiredMessage="Full name is required" />
+                            <h:message for="fullName" styleClass="text-danger small"/>
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <h:inputText id="phone"
+                                         value="#{addressBean.address.phone}"
+                                         styleClass="form-control"
+                                         required="true"
+                                         requiredMessage="Phone number is required">
+                                <f:validateRegex pattern="[0-9]{10}" />
+                            </h:inputText>
+                            <h:message for="phone" styleClass="text-danger small"/>
+                        </div>
+
+                        <!-- Address Line 1 -->
+                        <div class="mb-3">
+                            <label class="form-label">Address Line 1</label>
+                            <h:inputText id="line1"
+                                         value="#{addressBean.address.line1}"
+                                         required="true"
+                                         styleClass="form-control"
+                                         requiredMessage="Address Line 1 is required" />
+                            <h:message for="line1" styleClass="text-danger small"/>
+                        </div>
+
+                        <!-- Address Line 2 -->
+                        <div class="mb-3">
+                            <label class="form-label">Address Line 2</label>
+                            <h:inputText id="line2"
+                                         value="#{addressBean.address.line2}"
+                                         styleClass="form-control" />
+                        </div>
+
+                        <div class="row">
+                            <!-- ✅ FIXED HERE -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">City</label>
+                                <h:inputText id="city"
+                                             value="#{addressBean.address.city}"
+                                             required="true"
+                                             styleClass="form-control"
+                                             requiredMessage="City is required" />
+                                <h:message for="city" styleClass="text-danger small"/>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">State</label>
+                                <h:inputText id="state"
+                                             value="#{addressBean.address.state}"
+                                             required="true"
+                                             styleClass="form-control"
+                                             requiredMessage="State is required" />
+                                <h:message for="state" styleClass="text-danger small"/>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Postal Code</label>
+                            <h:inputText id="postalCode"
+                                         value="#{addressBean.address.postalCode}"
+                                         required="true"
+                                         styleClass="form-control"
+                                         requiredMessage="Postal code is required">
+                                <f:validateRegex pattern="[0-9]{6}" />
+                            </h:inputText>
+                            <h:message for="postalCode" styleClass="text-danger small"/>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <h:selectBooleanCheckbox id="isDefault"
+                                                     value="#{addressBean.address.isDefault}"
+                                                     styleClass="form-check-input" />
+                            <label class="form-check-label" for="isDefault">
+                                Set as default address
+                            </label>
+                        </div>
+
+                        <div class="text-end">
+                            <h:commandButton value="Save Address"
+                                             action="#{addressBean.saveAddress}"
+                                             styleClass="btn btn-dark px-4"
+                                             disabled="#{empty cartBean.cartItems}" />
+                        </div>
+
+                    </h:form>
+
+                </div>
+            </div>
+        </div>
+
+    </ui:define>
+</ui:composition>

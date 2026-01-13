@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+<ui:composition template="/templates/admin-layout.xhtml">
+
+    <ui:define name="title">Category Management</ui:define>
+
+    <ui:define name="content">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="bi bi-tag-fill me-2"></i>Category Management
+            </h2>
+
+            <!-- ADD CATEGORY BUTTON -->
+            <h:form id="prepareForm">
+                <h:commandButton value="Add New Category"
+                                 styleClass="btn btn-gradient"
+                                 action="#{categoryManagementBean.prepareNewCategory}">
+                    <f:ajax execute="@this"
+                            render=":addCategoryForm"
+                            onevent="openCategoryModal"/>
+                </h:commandButton>
+            </h:form>
+        </div>
+
+        <!-- Categories Table -->
+        <div class="card">
+            <div class="card-body">
+
+                <h:form id="categoriesForm">
+
+                    <div class="table-responsive">
+
+                        <h:dataTable value="#{categoryManagementBean.categoriesList}"
+                                     var="category"
+                                     styleClass="table table-hover align-middle"
+                                     headerClass="table-light">
+
+                            <h:column>
+                                <f:facet name="header">ID</f:facet>
+                                #{category.categoryId}
+                            </h:column>
+
+                            <h:column>
+                                <f:facet name="header">Category Name</f:facet>
+                                <strong>#{category.categoryName}</strong>
+                            </h:column>
+
+                            <h:column>
+                                <f:facet name="header">Parent Category</f:facet>
+                                #{category.parentId != null ? category.parentId.categoryName : 'Root Category'}
+                            </h:column>
+
+                            <h:column>
+                                <f:facet name="header">Actions</f:facet>
+
+                                <div class="btn-group btn-group-sm" role="group">
+
+                                    <!-- EDIT BUTTON -->
+                                    <h:commandButton value="Edit"
+                                                     styleClass="btn btn-outline-primary"
+                                                     action="#{categoryManagementBean.prepareEditCategory(category)}">
+                                        <f:ajax execute="@this"
+                                                render=":addCategoryForm"
+                                                onevent="openCategoryModal"/>
+                                    </h:commandButton>
+
+                                    <!-- DELETE BUTTON -->
+                                    <h:commandButton value="Delete"
+                                                     styleClass="btn btn-outline-danger"
+                                                     onclick="return confirm('Delete this category?');"
+                                                     action="#{categoryManagementBean.deleteCategory(category.categoryId)}">
+                                        <f:ajax execute="@this" render=":categoriesForm"/>
+                                    </h:commandButton>
+
+                                </div>
+
+                            </h:column>
+
+                        </h:dataTable>
+
+                    </div>
+
+                </h:form>
+
+            </div>
+        </div>
+
+        <!-- Add/Edit Category Modal -->
+        <div class="modal fade" id="addCategoryModal" tabindex="-1">
+
+            <div class="modal-dialog">
+                <div class="modal-content">
+
+                    <div class="modal-header bg-gradient text-white">
+                        <h5 class="modal-title">
+                            <i class="bi bi-tag me-2"></i>Add / Edit Category
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <h:form id="addCategoryForm">
+
+                        <div class="modal-body">
+
+                            <div class="mb-3">
+                                <label class="form-label">Category Name *</label>
+                                <h:inputText value="#{categoryManagementBean.newCategory.categoryName}"
+                                             styleClass="form-control"
+                                             required="true"/>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Parent Category</label>
+
+                                <!-- Correct Binding to Integer -->
+                                <h:selectOneMenu value="#{categoryManagementBean.parentCategoryId}"
+                                                 styleClass="form-select">
+
+                                    <f:selectItem itemValue="#{null}" itemLabel="-- None (Root Category) --"/>
+
+                                    <f:selectItems value="#{categoryManagementBean.categoriesList}"
+                                                   var="cat"
+                                                   itemValue="#{cat.categoryId}"
+                                                   itemLabel="#{cat.categoryName}"/>
+                                </h:selectOneMenu>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                Cancel
+                            </button>
+
+                            <h:commandButton value="Save Category"
+                                             styleClass="btn btn-gradient"
+                                             action="#{categoryManagementBean.saveCategory}">
+                                <f:ajax execute="@form"
+                                        render=":categoriesForm"
+                                        onevent="closeCategoryModal"/>
+                            </h:commandButton>
+
+                        </div>
+
+                    </h:form>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- JS Modal Handlers -->
+        <script>
+            function openCategoryModal(data) {
+                if (data.status === "success") {
+                    let modal = new bootstrap.Modal(document.getElementById("addCategoryModal"));
+                    modal.show();
+                }
+            }
+
+            function closeCategoryModal(data) {
+                if (data.status === "success") {
+                    let modalEl = document.getElementById("addCategoryModal");
+                    let modal = bootstrap.Modal.getInstance(modalEl);
+                    if (modal) modal.hide();
+                }
+            }
+        </script>
+
+    </ui:define>
+
+</ui:composition>
+
+</html>

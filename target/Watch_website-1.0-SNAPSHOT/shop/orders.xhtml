@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+    <ui:composition template="/templates/shop-layout.xhtml">
+
+        <ui:define name="title">My Orders</ui:define>
+
+        <ui:define name="content">
+
+            <!-- Page Header -->
+            <section style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+                     padding: 3rem 0; color: white; margin-bottom: 3rem;">
+                <div class="container">
+                    <h1 style="font-size: 2.5rem; font-weight: 700;">My Orders</h1>
+                    <p>Track and manage your orders</p>
+                </div>
+            </section>
+
+            <div class="container my-5">
+
+                <!-- SINGLE FORM -->
+                <h:form>
+
+                    <!-- Filters -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body row g-3 align-items-center">
+
+                            <div class="col-auto">
+                                <label class="form-label mb-0">Filter by Status:</label>
+                            </div>
+
+                            <div class="col-auto">
+                                <h:selectOneMenu value="#{ordersBean.filterStatus}"
+                                                 styleClass="form-select">
+                                    <f:selectItem itemValue="ALL" itemLabel="All Orders"/>
+                                    <f:selectItem itemValue="PENDING" itemLabel="Pending"/>
+                                    <f:selectItem itemValue="PROCESSING" itemLabel="Processing"/>
+                                    <f:selectItem itemValue="SHIPPED" itemLabel="Shipped"/>
+                                    <f:selectItem itemValue="DELIVERED" itemLabel="Delivered"/>
+                                    <f:selectItem itemValue="CANCELLED" itemLabel="Cancelled"/>
+                                    <f:ajax render="ordersPanel"/>
+                                </h:selectOneMenu>
+                            </div>
+
+                            <div class="col-auto">
+                                <label class="form-label mb-0">Search:</label>
+                            </div>
+
+                            <div class="col">
+                                <h:inputText value="#{ordersBean.searchQuery}"
+                                             styleClass="form-control"/>
+                            </div>
+
+                            <div class="col-auto">
+                                <h:commandButton value="Search"
+                                                 action="#{ordersBean.searchOrders}"
+                                                 styleClass="btn btn-primary-custom"/>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Orders -->
+                    <h:panelGroup id="ordersPanel">
+
+                        <h:panelGroup rendered="#{empty ordersBean.pagedOrders}">
+                            <div class="text-center py-5">
+                                <h3>No Orders Found</h3>
+                            </div>
+                        </h:panelGroup>
+
+                        <ui:repeat value="#{ordersBean.pagedOrders}" var="order">
+
+                            <div class="card border-0 shadow-sm mb-4">
+
+                                <div class="card-header bg-white py-3">
+                                    <div class="row align-items-center">
+
+                                        <div class="col-md-3">
+                                            <strong>Order ID</strong><br/>
+                                            #{order.orderId}
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <strong>Order Date</strong><br/>
+                                            <h:outputText value="#{order.orderDate}">
+                                                <f:convertDateTime pattern="dd MMM yyyy"/>
+                                            </h:outputText>
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <strong>Total</strong><br/>
+                                            <h:outputText value="#{order.totalAmount}">
+                                                <f:convertNumber type="currency" currencySymbol="₹"/>
+                                            </h:outputText>
+                                        </div>
+
+                                        <div class="col-md-3 text-end">
+                                            <span class="badge #{ordersBean.getStatusBadgeClass(order.status)}">
+                                                #{order.status}
+                                            </span>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                <div class="card-body">
+
+                                    <ui:repeat value="#{order.orderItemsCollection}" var="item">
+                                        <div class="row border-bottom py-2">
+                                            <div class="col-md-6">
+                                                #{item.productId.productName}
+                                                (Qty: #{item.quantity})
+                                            </div>
+                                            <div class="col-md-6 text-end">
+                                                <h:outputText value="#{item.subtotal}">
+                                                    <f:convertNumber type="currency" currencySymbol="₹"/>
+                                                </h:outputText>
+                                            </div>
+                                        </div>
+                                    </ui:repeat>
+
+                                    <!-- ACTION BUTTONS -->
+                                    <div class="d-flex justify-content-end gap-2 mt-3">
+
+                                        <!-- View Order Details -->
+                                        <h:link outcome="/shop/order-items.xhtml"
+                                                styleClass="btn btn-outline-primary">
+                                            <f:param name="orderId" value="#{order.orderId}"/>
+                                            View Order Details
+                                        </h:link>
+
+                                        <!-- Pay Now -->
+                                        <h:link outcome="/shop/payment.xhtml"
+                                                styleClass="btn btn-success"
+                                                rendered="#{order.paymentStatus == null or order.paymentStatus ne 'PAID'}">
+                                            <f:param name="orderId" value="#{order.orderId}"/>
+                                            Pay Now
+                                        </h:link>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </ui:repeat>
+
+                    </h:panelGroup>
+
+                </h:form>
+
+            </div>
+
+        </ui:define>
+    </ui:composition>
+</html>

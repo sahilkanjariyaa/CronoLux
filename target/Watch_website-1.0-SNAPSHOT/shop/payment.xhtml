@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+    <ui:composition template="/templates/shop-layout.xhtml">
+
+        <!-- ================= PAGE TITLE ================= -->
+        <ui:define name="title">Payment</ui:define>
+
+        <!-- ================= PAGE CONTENT ================= -->
+        <ui:define name="content">
+
+            <!-- Page Header -->
+            <section class="py-4 bg-light border-bottom">
+                <div class="container">
+                    <h2 class="mb-1">Payment</h2>
+                    <p class="text-muted mb-0">Complete your payment securely</p>
+                </div>
+            </section>
+
+            <!-- Main Content -->
+            <div class="container my-5">
+
+                <h:form>
+
+                    <!-- Messages -->
+                    <h:messages globalOnly="true"
+                                styleClass="alert alert-info mb-4"
+                                layout="table"/>
+
+                    <!-- ================= VALID ORDER ================= -->
+                    <h:panelGroup rendered="#{paymentBean.order != null}">
+
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+
+                                <h4 class="mb-3">Order Summary</h4>
+
+                                <p>
+                                    <strong>Order ID:</strong>
+                                    #{paymentBean.order.orderId}
+                                </p>
+
+                                <p>
+                                    <strong>Total Amount:</strong>
+                                    <h:outputText value="#{paymentBean.order.totalAmount}">
+                                        <f:convertNumber type="currency" currencySymbol="₹"/>
+                                    </h:outputText>
+                                </p>
+
+                                <p>
+                                    <strong>Payment Method:</strong>
+                                    #{paymentBean.order.paymentMethod}
+                                </p>
+
+                                <hr/>
+
+                                <h:commandButton value="Confirm Payment"
+                                                 action="#{paymentBean.confirmPayment}"
+                                                 styleClass="btn btn-success btn-lg"/>
+
+                            </div>
+                        </div>
+
+                    </h:panelGroup>
+
+                    <!-- ================= INVALID ORDER ================= -->
+                    <h:panelGroup rendered="#{paymentBean.order == null}">
+                        <div class="alert alert-danger">
+                            <strong>Error!</strong> Invalid or expired order.
+                        </div>
+                    </h:panelGroup>
+
+                </h:form>
+
+            </div>
+
+        </ui:define>
+    </ui:composition>
+</html>

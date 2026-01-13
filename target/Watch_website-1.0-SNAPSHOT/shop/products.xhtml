@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+    <ui:composition template="/templates/shop-layout.xhtml">
+        <ui:define name="title">Shop All Watches</ui:define>
+
+        <ui:define name="content">
+            <!-- Page Header -->
+            <section class="py-5" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white;">
+                <div class="container text-center">
+                    <h1 style="font-size: 3rem; font-weight: 700; margin-bottom: 1rem;">Our Collection</h1>
+                    <p style="font-size: 1.25rem; opacity: 0.9;">Discover timeless elegance in every timepiece</p>
+                </div>
+            </section>
+
+            <!-- Main Content -->
+            <section class="py-5">
+                <div class="container">
+                    <div class="row">
+
+                        <!-- Sidebar Filters -->
+                        <div class="col-lg-3">
+                            <div class="card border-0 shadow-sm mb-4">
+                                <div class="card-body">
+                                    <h5 class="mb-4">Filters</h5>
+
+                                    <h:form id="filterForm">
+                                        <!-- Search -->
+                                        <div class="mb-4">
+                                            <label class="form-label fw-bold">Search</label>
+                                            <div class="input-group">
+                                                <h:inputText value="#{shopBean.searchKeyword}" 
+                                                             styleClass="form-control"/>
+
+                                                <h:commandButton value="Go" 
+                                                                 action="#{shopBean.searchProducts}"
+                                                                 styleClass="btn btn-primary-custom">
+                                                    <f:ajax render="productGrid" execute="@form"/>
+                                                </h:commandButton>
+                                            </div>
+                                        </div>
+
+                                        <!-- Sort By -->
+                                        <div class="mb-4">
+                                            <label class="form-label fw-bold">Sort By</label>
+                                            <h:selectOneMenu value="#{shopBean.sortBy}" 
+                                                             styleClass="form-select">
+                                                <f:selectItem itemValue="newest" itemLabel="Newest First"/>
+                                                <f:selectItem itemValue="price_low" itemLabel="Price: Low to High"/>
+                                                <f:selectItem itemValue="price_high" itemLabel="Price: High to Low"/>
+                                                <f:selectItem itemValue="name" itemLabel="Name: A to Z"/>
+                                                <f:ajax event="change" 
+                                                        listener="#{shopBean.applyFilters}" 
+                                                        render="productGrid"/>
+                                            </h:selectOneMenu>
+                                        </div>
+
+                                        <!-- Clear Filters -->
+                                        <h:commandButton value="Clear All Filters" 
+                                                         action="#{shopBean.clearFilters}"
+                                                         styleClass="btn btn-outline-custom w-100">
+                                            <f:ajax render="filterForm productGrid" execute="@this"/>
+                                        </h:commandButton>
+                                    </h:form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product Grid -->
+                        <div class="col-lg-9">
+
+                            <!-- FIXED WRAPPER -->
+                            <h:panelGroup id="wishlistPanel">
+
+                            <h:panelGroup id="productGrid">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h5 class="mb-0">
+                                        Showing #{shopBean.displayedProducts.size()} Products
+                                    </h5>
+                                </div>
+
+                                <div class="row g-4">
+                                    <ui:repeat value="#{shopBean.displayedProducts}" var="product">
+                                        <div class="col-lg-4 col-md-6">
+                                            <div class="card border-0 shadow-sm h-100 product-card">
+
+                                                <!-- Product Image -->
+                                                <div class="position-relative overflow-hidden">
+                                                    <img src="#{request.contextPath}/#{shopBean.getPrimaryImageUrl(product)}" 
+                                                         class="card-img-top" 
+                                                         alt="#{product.productName}"
+                                                         style="height: 320px; object-fit: cover; transition: transform 0.3s;"
+                                                         onerror="this.src='#{request.contextPath}/resources/images/no-image.png'"/>
+
+                                                    <!-- Sale Badge -->
+                                                    <h:panelGroup rendered="#{shopBean.isOnSale(product)}">
+                                                        <span class="badge position-absolute top-0 end-0 m-3" 
+                                                              style="background: #dc3545; font-size: 0.9rem; padding: 0.5rem 0.75rem;">
+                                                            -#{shopBean.getDiscountPercentage(product)}% OFF
+                                                        </span>
+                                                    </h:panelGroup>
+
+                                                    <!-- Stock Badge -->
+                                                    <h:panelGroup rendered="#{product.stockQuantity lt 5 and product.stockQuantity gt 0}">
+                                                        <span class="badge position-absolute top-0 start-0 m-3" 
+                                                              style="background: #ffc107; color: #000;">
+                                                            Only #{product.stockQuantity} left!
+                                                        </span>
+                                                    </h:panelGroup>
+
+                                                    <h:panelGroup rendered="#{product.stockQuantity eq 0}">
+                                                        <span class="badge position-absolute top-0 start-0 m-3" 
+                                                              style="background: #6c757d;">
+                                                            Out of Stock
+                                                        </span>
+                                                    </h:panelGroup>
+                                                </div>
+
+                                                <!-- Card Body -->
+                                                <div class="card-body">
+
+                                                    <!-- BRAND + HEART TOGGLE -->
+                                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                                        <p class="text-muted small mb-0">
+                                                            #{product.brandId != null ? product.brandId.brandName : 'ChronoLux'}
+                                                        </p>
+
+                                                        <!-- Wishlist Heart Toggle -->
+                                                        <h:form>
+                                                            <h:commandLink action="#{wishlistBean.toggleWishlist(product.productId)}"
+                                                                           title="Add to Wishlist"
+                                                                           style="padding:5px; border-radius:50%; background:white;">
+
+                                                                <h:panelGroup rendered="#{wishlistBean.isInWishlist(product.productId)}">
+                                                                    <i class="bi bi-heart-fill" style="font-size:1rem; color:#dc3545;"></i>
+                                                                </h:panelGroup>
+
+                                                                <h:panelGroup rendered="#{!wishlistBean.isInWishlist(product.productId)}">
+                                                                    <i class="bi bi-heart" style="font-size:1rem; color:#555;"></i>
+                                                                </h:panelGroup>
+
+                                                                <!-- FIXED AJAX -->
+                                                                <f:ajax execute="@this" render="productGrid wishlistPanel"/>
+                                                            </h:commandLink>
+                                                        </h:form>
+                                                    </div>
+
+                                                    <!-- Product Name -->
+                                                    <h5 class="card-title mb-3">
+                                                        <h:link outcome="/shop/product-detail" style="text-decoration: none; color: inherit;">
+                                                            <f:param name="id" value="#{product.productId}"/>
+                                                            #{product.productName}
+                                                        </h:link>
+                                                    </h5>
+
+                                                    <!-- Price -->
+                                                    <div class="mb-3">
+                                                        <h:panelGroup rendered="#{shopBean.isOnSale(product)}">
+                                                            <span class="text-decoration-line-through text-muted me-2">
+                                                                <h:outputText value="#{product.price}">
+                                                                    <f:convertNumber type="currency" currencySymbol="₹"/>
+                                                                </h:outputText>
+                                                            </span>
+                                                            <span class="fw-bold" style="color: #dc3545; font-size: 1.5rem;">
+                                                                <h:outputText value="#{product.discountPrice}">
+                                                                    <f:convertNumber type="currency" currencySymbol="₹"/>
+                                                                </h:outputText>
+                                                            </span>
+                                                        </h:panelGroup>
+
+                                                        <h:panelGroup rendered="#{!shopBean.isOnSale(product)}">
+                                                            <span class="fw-bold" style="font-size: 1.5rem; color: var(--secondary-color);">
+                                                                <h:outputText value="#{product.price}">
+                                                                    <f:convertNumber type="currency" currencySymbol="₹"/>
+                                                                </h:outputText>
+                                                            </span>
+                                                        </h:panelGroup>
+                                                    </div>
+
+                                                    <!-- View Details -->
+                                                    <h:link outcome="/shop/product-detail" styleClass="btn btn-primary-custom w-100">
+                                                        <f:param name="id" value="#{product.productId}"/>
+                                                        <i class="bi bi-eye me-2"></i>View Details
+                                                    </h:link>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </ui:repeat>
+                                </div>
+
+                                <!-- No Products Message -->
+                                <div class="text-center py-5" 
+                                     style="#{shopBean.displayedProducts.size() == 0 ? '' : 'display:none;'}">
+                                    <i class="bi bi-search" style="font-size: 4rem; color: var(--text-light);"></i>
+                                    <h3 class="mt-3">No Products Found</h3>
+                                    <p class="text-muted">Try adjusting your filters or search criteria</p>
+                                    <h:form>
+                                        <h:commandButton value="Clear Filters" 
+                                                         action="#{shopBean.clearFilters}"
+                                                         styleClass="btn btn-primary-custom">
+                                            <f:ajax render="filterForm productGrid"/>
+                                        </h:commandButton>
+                                    </h:form>
+                                </div>
+                            </h:panelGroup>
+
+                            </h:panelGroup>
+
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <style>
+                .product-card {
+                    transition: all 0.3s;
+                }
+                .product-card:hover {
+                    transform: translateY(-10px);
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
+                }
+                .product-card:hover img {
+                    transform: scale(1.1);
+                }
+            </style>
+        </ui:define>
+    </ui:composition>
+</html>

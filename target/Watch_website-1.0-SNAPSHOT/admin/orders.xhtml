@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+    <ui:composition template="/templates/admin-layout.xhtml">
+        <ui:define name="title">Order Management</ui:define>
+        
+        <ui:define name="content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="bi bi-cart-check-fill me-2"></i>Order Management
+                </h2>
+            </div>
+            
+            <!-- Filter Bar -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h:form id="filterForm">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-10">
+                                <label class="form-label">Filter by Status</label>
+                                <h:selectOneMenu value="#{orderManagementBean.filterStatus}" 
+                                                styleClass="form-select">
+                                    <f:selectItem itemValue="" itemLabel="-- All Orders --"/>
+                                    <f:selectItem itemValue="PENDING" itemLabel="Pending"/>
+                                    <f:selectItem itemValue="PROCESSING" itemLabel="Processing"/>
+                                    <f:selectItem itemValue="SHIPPED" itemLabel="Shipped"/>
+                                    <f:selectItem itemValue="DELIVERED" itemLabel="Delivered"/>
+                                    <f:selectItem itemValue="CANCELLED" itemLabel="Cancelled"/>
+                                </h:selectOneMenu>
+                            </div>
+                            <div class="col-md-2">
+                                <h:commandButton value="Filter" 
+                                               styleClass="btn btn-primary w-100"
+                                               action="#{orderManagementBean.filterByStatus}">
+                                    <f:ajax execute="@form" render="ordersForm"/>
+                                </h:commandButton>
+                            </div>
+                        </div>
+                    </h:form>
+                </div>
+            </div>
+            
+            <!-- Orders Table -->
+            <div class="card">
+                <div class="card-body">
+                    <h:form id="ordersForm">
+                        <div class="table-responsive">
+                            <h:dataTable value="#{orderManagementBean.ordersList}" 
+                                       var="order" 
+                                       styleClass="table table-hover align-middle"
+                                       headerClass="table-light">
+                                
+                                <h:column>
+                                    <f:facet name="header">Order ID</f:facet>
+                                    <span class="badge bg-primary">##{order.orderId}</span>
+                                </h:column>
+                                
+                                <h:column>
+                                    <f:facet name="header">Customer</f:facet>
+                                    <div>
+                                        <strong>#{order.userId.fullName}</strong>
+                                        <br/>
+                                        <small class="text-muted">#{order.userId.email}</small>
+                                    </div>
+                                </h:column>
+                                
+                                <h:column>
+                                    <f:facet name="header">Order Date</f:facet>
+                                    <h:outputText value="#{order.orderDate}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm"/>
+                                    </h:outputText>
+                                </h:column>
+                                
+                                <h:column>
+                                    <f:facet name="header">Total Amount</f:facet>
+                                    <h:outputText value="#{order.totalAmount}" styleClass="fw-bold">
+                                        <f:convertNumber type="currency" currencySymbol="₹"/>
+                                    </h:outputText>
+                                </h:column>
+                                
+                                <h:column>
+                                    <f:facet name="header">Order Status</f:facet>
+                                    <h:outputText value="#{order.status}" 
+                                                styleClass="#{orderManagementBean.getStatusBadgeClass(order.status)}"/>
+                                </h:column>
+                                
+                                <h:column>
+                                    <f:facet name="header">Payment Status</f:facet>
+                                    <h:outputText value="#{order.paymentStatus}" 
+                                                styleClass="#{orderManagementBean.getPaymentBadgeClass(order.paymentStatus)}"/>
+                                </h:column>
+                                
+                                <h:column>
+                                    <f:facet name="header">Payment Method</f:facet>
+                                    #{order.paymentMethod}
+                                </h:column>
+                                
+                                <h:column>
+                                    <f:facet name="header">Actions</f:facet>
+                                    <div class="btn-group-vertical btn-group-sm" role="group">
+                                        <div class="dropdown">
+                                            <button class="btn btn-outline-primary dropdown-toggle" type="button" 
+                                                    data-bs-toggle="dropdown">
+                                                Update Status
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li>
+                                                    <h:commandLink styleClass="dropdown-item"
+                                                                 action="#{orderManagementBean.updateOrderStatus(order.orderId, 'PENDING')}">
+                                                        Pending
+                                                        <f:ajax render="ordersForm"/>
+                                                    </h:commandLink>
+                                                </li>
+<!--                                                <li>
+                                                    <h:commandLink styleClass="dropdown-item"
+                                                                 action="#{orderManagementBean.updateOrderStatus(order.orderId, 'PROCESSING')}">
+                                                        Processing
+                                                        <f:ajax render="ordersForm"/>
+                                                    </h:commandLink>
+                                                </li>-->
+                                                <li>
+                                                    <h:commandLink styleClass="dropdown-item"
+                                                                 action="#{orderManagementBean.updateOrderStatus(order.orderId, 'SHIPPED')}">
+                                                        Shipped
+                                                        <f:ajax render="ordersForm"/>
+                                                    </h:commandLink>
+                                                </li>
+                                                <li>
+                                                    <h:commandLink styleClass="dropdown-item"
+                                                                 action="#{orderManagementBean.updateOrderStatus(order.orderId, 'DELIVERED')}">
+                                                        Delivered
+                                                        <f:ajax render="ordersForm"/>
+                                                    </h:commandLink>
+                                                </li>
+                                                <li><hr class="dropdown-divider"/></li>
+                                                <li>
+                                                    <h:commandLink styleClass="dropdown-item text-danger"
+                                                                 action="#{orderManagementBean.updateOrderStatus(order.orderId, 'CANCELLED')}">
+                                                        Cancel Order
+                                                        <f:ajax render="ordersForm"/>
+                                                    </h:commandLink>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        
+                                        <div class="dropdown mt-1">
+                                            <button class="btn btn-outline-success dropdown-toggle" type="button" 
+                                                    data-bs-toggle="dropdown">
+                                                Payment Status
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li>
+                                                    <h:commandLink styleClass="dropdown-item"
+                                                                 action="#{orderManagementBean.updatePaymentStatus(order.orderId, 'PAID')}">
+                                                        Paid
+                                                        <f:ajax render="ordersForm"/>
+                                                    </h:commandLink>
+                                                </li>
+                                                <li>
+                                                    <h:commandLink styleClass="dropdown-item"
+                                                                 action="#{orderManagementBean.updatePaymentStatus(order.orderId, 'FAILED')}">
+                                                        Failed
+                                                        <f:ajax render="ordersForm"/>
+                                                    </h:commandLink>
+                                                </li>
+                                                <li>
+                                                    <h:commandLink styleClass="dropdown-item"
+                                                                 action="#{orderManagementBean.updatePaymentStatus(order.orderId, 'REFUNDED')}">
+                                                        Refunded
+                                                        <f:ajax render="ordersForm"/>
+                                                    </h:commandLink>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </h:column>
+                            </h:dataTable>
+                        </div>
+                    </h:form>
+                </div>
+            </div>
+        </ui:define>
+    </ui:composition>
+</html>

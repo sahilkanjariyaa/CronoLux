@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+    <ui:composition template="/templates/admin-layout.xhtml">
+
+        <ui:define name="title">Product Image Management</ui:define>
+
+        <ui:define name="content">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="bi bi-images me-2"></i>Product Image Management
+                </h2>
+                <div>
+                    <span class="badge bg-info">
+                        Upload Directory: #{productImageManagementBean.uploadDirectory}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Product Selection Card -->
+            <div class="card mb-4">
+                <div class="card-header bg-gradient text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-box-seam me-2"></i>Select Product
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <h:form id="productSelectForm">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-10">
+                                <label class="form-label">Choose a Product</label>
+                                <h:selectOneMenu value="#{productImageManagementBean.selectedProductId}" 
+                                                 styleClass="form-select form-select-lg">
+                                    <f:selectItem itemValue="" itemLabel="-- Select a Product --"/>
+                                    <f:selectItems value="#{productImageManagementBean.productsList}"
+                                                   var="product"
+                                                   itemValue="#{product.productId}"
+                                                   itemLabel="#{product.productName} (ID: #{product.productId})"/>
+                                    <f:ajax event="change" 
+                                            listener="#{productImageManagementBean.loadProductImages}" 
+                                            render="imagesSection uploadSection"/>
+                                </h:selectOneMenu>
+                            </div>
+                            <div class="col-md-2">
+                                <h:commandButton value="Load Images"
+                                                 styleClass="btn btn-primary w-100"
+                                                 action="#{productImageManagementBean.loadProductImages}">
+                                    <f:ajax render="imagesSection uploadSection"/>
+                                </h:commandButton>
+                            </div>
+                        </div>
+                    </h:form>
+                </div>
+            </div>
+
+            <!-- Upload New Image Section -->
+            <h:panelGroup id="uploadSection">
+                <div class="card mb-4" rendered="#{productImageManagementBean.selectedProductId != null}">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-cloud-upload me-2"></i>Upload New Image
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <h:form enctype="multipart/form-data" id="uploadForm">
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    <label class="form-label">Select Image File</label>
+                                    <h:inputFile value="#{productImageManagementBean.uploadedFile}"
+                                                 styleClass="form-control"
+                                                 accept="image/*"
+                                                 required="true"/>
+                                    <small class="form-text text-muted">
+                                        Supported formats: JPG, JPEG, PNG, GIF, WEBP (Max 5MB)
+                                    </small>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label d-block"></label>
+                                    <div class="form-check form-switch">
+                                        <h:selectBooleanCheckbox value="#{productImageManagementBean.isPrimary}"
+                                                                 styleClass="form-check-input"
+                                                                 id="primaryCheck"/>
+                                        <label class="form-check-label" for="primaryCheck">
+                                            <strong>Set as Primary Image</strong>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <h:commandButton value="Upload Image"
+                                                     styleClass="btn btn-success btn-lg"
+                                                     action="#{productImageManagementBean.uploadImage}">
+                                        <f:ajax execute="@form" render="imagesSection uploadForm @messages"/>
+                                    </h:commandButton>
+                                </div>
+                            </div>
+                        </h:form>
+                    </div>
+                </div>
+            </h:panelGroup>
+
+            <!-- Product Images Gallery -->
+            <h:panelGroup id="imagesSection">
+
+                <div class="card" rendered="#{productImageManagementBean.selectedProductId != null}">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-image me-2"></i>Product Images
+                            <span class="badge bg-light text-dark ms-2">
+                                #{productImageManagementBean.productImagesList != null ? 
+                                  productImageManagementBean.productImagesList.size() : 0} Images
+                            </span>
+                        </h5>
+                    </div>
+
+                    <div class="card-body">
+                        <h:form id="imagesForm">
+                            <div class="row g-4">
+
+                                <!-- Repeat Images -->
+                                <ui:repeat value="#{productImageManagementBean.productImagesList}" var="image">
+                                    <div class="col-md-3">
+                                        <div class="card h-100 border-0 shadow-sm position-relative">
+
+                                            <!-- Primary Badge -->
+                                            <h:panelGroup rendered="#{image.isPrimary}">
+                                                <div class="position-absolute top-0 start-0 p-2" style="z-index: 10;">
+                                                    <span class="badge bg-warning text-dark">
+                                                        <i class="bi bi-star-fill me-1"></i>Primary
+                                                    </span>
+                                                </div>
+                                            </h:panelGroup>
+
+                                            <!-- Image -->
+                                            <img src="#{request.contextPath}/#{image.imageUrl}" 
+                                                 class="card-img-top"
+                                                 alt="Product Image"
+                                                 style="height: 250px; object-fit: cover;"
+                                                 onerror="this.src='#{request.contextPath}/resources/images/no-image.png'"/>
+
+                                            <div class="card-body">
+                                                <p class="text-muted small mb-2">
+                                                    <i class="bi bi-info-circle me-1"></i>
+                                                    ID: #{image.imageId}
+                                                </p>
+
+                                                <p class="text-muted small mb-2">
+                                                    <i class="bi bi-link-45deg me-1"></i>
+                                                    <span style="word-break: break-all; font-size: 0.7rem;">
+                                                        #{image.imageUrl}
+                                                    </span>
+                                                </p>
+
+                                                <p class="text-muted small mb-3">
+                                                    <i class="bi bi-calendar me-1"></i>
+                                                    <h:outputText value="#{image.createdAt}">
+                                                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm"/>
+                                                    </h:outputText>
+                                                </p>
+
+                                                <div class="d-grid gap-2">
+                                                    <h:commandButton value="Set as Primary"
+                                                                     styleClass="btn btn-sm btn-warning"
+                                                                     rendered="#{!image.isPrimary}"
+                                                                     action="#{productImageManagementBean.setPrimaryImage(image.imageId)}">
+                                                        <f:ajax render="imagesSection" execute="@this"/>
+                                                    </h:commandButton>
+
+                                                    <h:commandButton value="Delete Image"
+                                                                     styleClass="btn btn-sm btn-danger"
+                                                                     action="#{productImageManagementBean.deleteImage(image.imageId, image.imageUrl)}"
+                                                                     onclick="return confirm('Delete this image permanently?');">
+                                                        <f:ajax render="imagesSection" execute="@this"/>
+                                                    </h:commandButton>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </ui:repeat>
+
+                                <!-- No Images Found -->
+                                <h:panelGroup rendered="#{productImageManagementBean.productImagesList == null 
+                                                          or productImageManagementBean.productImagesList.size() == 0}">
+                                    <div class="col-12">
+                                        <div class="alert alert-info text-center" role="alert">
+                                            <i class="bi bi-image" style="font-size: 3rem;"></i>
+                                            <h4 class="mt-3">No Images Found</h4>
+                                            <p>This product doesn't have any images yet. Upload some images above.</p>
+                                        </div>
+                                    </div>
+                                </h:panelGroup>
+
+                            </div>
+                        </h:form>
+                    </div>
+                </div>
+
+                <!-- No Product Selected -->
+                <h:panelGroup rendered="#{productImageManagementBean.selectedProductId == null}">
+                    <div class="card">
+                        <div class="card-body text-center py-5">
+                            <i class="bi bi-box-seam text-muted" style="font-size: 5rem;"></i>
+                            <h3 class="mt-3 text-muted">Select a Product</h3>
+                            <p class="text-muted">Choose a product from the dropdown above to manage its images.</p>
+                        </div>
+                    </div>
+                </h:panelGroup>
+
+            </h:panelGroup>
+
+        </ui:define>
+    </ui:composition>
+</html>

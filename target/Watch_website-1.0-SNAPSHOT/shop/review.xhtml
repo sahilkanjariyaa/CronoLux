@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+<ui:composition template="/templates/shop-layout.xhtml">
+
+    <!-- Page Title -->
+    <ui:define name="title">Write a Review</ui:define>
+
+    <ui:define name="content">
+
+        <!-- Header -->
+        <section style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+                 padding: 3rem 0; color: white; margin-bottom: 3rem;">
+            <div class="container">
+                <h1 style="font-size: 2.5rem; font-weight: 700;">Write a Review</h1>
+                <p>Share your experience with this product</p>
+            </div>
+        </section>
+
+        <div class="container mb-5">
+
+            <!-- Messages -->
+            <h:messages globalOnly="true"
+                        layout="table"
+                        styleClass="alert alert-info"
+                        errorClass="alert alert-danger"
+                        infoClass="alert alert-success"/>
+
+            <!-- Review Form -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <h:form>
+
+                        <!-- Rating -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Rating</label>
+                            <h:selectOneMenu value="#{reviewBean.rating}"
+                                             styleClass="form-select"
+                                             required="true">
+                                <f:selectItem itemValue="0" itemLabel="Select Rating"/>
+                                <f:selectItem itemValue="1" itemLabel="⭐ 1"/>
+                                <f:selectItem itemValue="2" itemLabel="⭐⭐ 2"/>
+                                <f:selectItem itemValue="3" itemLabel="⭐⭐⭐ 3"/>
+                                <f:selectItem itemValue="4" itemLabel="⭐⭐⭐⭐ 4"/>
+                                <f:selectItem itemValue="5" itemLabel="⭐⭐⭐⭐⭐ 5"/>
+                            </h:selectOneMenu>
+                        </div>
+
+                        <!-- Comment -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Your Review</label>
+                            <h:inputTextarea value="#{reviewBean.comment}"
+                                             rows="5"
+                                             styleClass="form-control"
+                                             required="true"
+                                             requiredMessage="Please write a review comment."/>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="text-end">
+                            <h:commandButton value="Submit Review"
+                                             action="#{reviewBean.submitReview}"
+                                             styleClass="btn btn-success px-4"/>
+                        </div>
+
+                    </h:form>
+
+                </div>
+            </div>
+
+        </div>
+
+    </ui:define>
+</ui:composition>
+
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/templates/shop-layout.xhtml">
+
+    <ui:define name="title">Order Details</ui:define>
+
+    <ui:define name="content">
+
+        <!-- Page Header -->
+        <section class="py-4 bg-light">
+            <div class="container">
+                <h2 class="fw-bold">Order Details</h2>
+                <p class="text-muted">
+                    Order ID: #{orderItemsBean.orderId}
+                </p>
+            </div>
+        </section>
+
+        <div class="container my-5">
+
+            <!-- Show message if order not found -->
+            <h:panelGroup rendered="#{orderItemsBean.order == null}">
+                <div class="alert alert-danger">
+                    Order not found or invalid order ID.
+                </div>
+            </h:panelGroup>
+
+            <!-- Order Items Table -->
+            <h:panelGroup rendered="#{orderItemsBean.order != null}">
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        <h4 class="mb-3">Items in Your Order</h4>
+
+                        <h:dataTable value="#{orderItemsBean.orderItems}"
+                                     var="item"
+                                     styleClass="table table-bordered table-striped">
+
+                            <h:column>
+                                <f:facet name="header">Product</f:facet>
+                                    #{item.productId.productName}
+                            </h:column>
+
+                            <h:column>
+                                <f:facet name="header">Price</f:facet>
+                                ₹#{item.unitPrice}
+                            </h:column>
+
+                            <h:column>
+                                <f:facet name="header">Quantity</f:facet>
+                                    #{item.quantity}
+                            </h:column>
+
+                            <h:column>
+                                <f:facet name="header">Subtotal</f:facet>
+                                ₹#{item.subtotal}
+                            </h:column>
+
+                        </h:dataTable>
+
+                        <div class="text-end mt-4">
+                            <h5>
+                                Total Amount:
+                                <strong>₹#{orderItemsBean.order.totalAmount}</strong>
+                            </h5>
+                        </div>
+
+                    </div>
+                </div>
+
+            </h:panelGroup>
+            <br/>
+            <h:link outcome="/shop/orders" styleClass="btn btn-primary">
+                ← Back to Orders
+            </h:link>
+
+        </div>
+
+    </ui:define>
+</ui:composition>

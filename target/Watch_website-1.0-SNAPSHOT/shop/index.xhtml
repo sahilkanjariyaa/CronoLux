@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+    <ui:composition template="/templates/shop-layout.xhtml">
+        <ui:define name="title">Home</ui:define>
+
+        <ui:define name="content">
+            <!-- Hero Section -->
+            <section class="hero-section" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); padding: 8rem 0; color: white;">
+                <div class="container">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6 fade-in">
+                            <h1 style="font-size: 3.5rem; font-weight: 700; margin-bottom: 1.5rem;">
+                                Time Redefined,<br/>
+                                <span style="color: var(--secondary-color);">Elegance Delivered</span>
+                            </h1>
+                            <p style="font-size: 1.25rem; margin-bottom: 2rem; opacity: 0.9;">
+                                Discover our exclusive collection of luxury timepieces crafted with precision and passion.
+                            </p>
+                            <h:link outcome="/shop/products" styleClass="btn btn-primary-custom btn-lg me-3">
+                                Shop Collection
+                            </h:link>
+                            <h:link outcome="/shop/about" styleClass="btn btn-outline-custom btn-lg">
+                                Learn More
+                            </h:link>
+                        </div>
+                        <div class="col-lg-6 text-center">
+                            <img src="#{request.contextPath}/resources/images/hero-watch.png" 
+                                 alt="Luxury Watch" 
+                                 style="max-width: 100%; animation: float 3s ease-in-out infinite;"
+                                 onerror="this.style.display='none'"/>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <style>
+                @keyframes float {
+                    0%, 100% {
+                        transform: translateY(0px);
+                    }
+                    50% {
+                        transform: translateY(-20px);
+                    }
+                }
+            </style>
+
+            <!-- Features Section -->
+            <section class="py-5" style="background: var(--bg-cream);">
+                <div class="container">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="p-4">
+                                <i class="bi bi-shield-check" style="font-size: 3rem; color: var(--secondary-color);"></i>
+                                <h5 class="mt-3">Authentic Guarantee</h5>
+                                <p class="text-muted">100% Genuine Products</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-4">
+                                <i class="bi bi-truck" style="font-size: 3rem; color: var(--secondary-color);"></i>
+                                <h5 class="mt-3">Free Shipping</h5>
+                                <p class="text-muted">On Orders</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-4">
+                                <i class="bi bi-arrow-clockwise" style="font-size: 3rem; color: var(--secondary-color);"></i>
+                                <h5 class="mt-3">Easy Returns</h5>
+                                <p class="text-muted">30-Day Return Policy</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-4">
+                                <i class="bi bi-headset" style="font-size: 3rem; color: var(--secondary-color);"></i>
+                                <h5 class="mt-3">24/7 Support</h5>
+                                <p class="text-muted">Dedicated Customer Care</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Latest Products -->
+            <section class="py-5">
+                <div class="container">
+                    <div class="text-center mb-5">
+                        <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Latest Arrivals</h2>
+                        <p class="text-muted">Discover our newest collection of luxury timepieces</p>
+                    </div>
+
+                    <div class="row g-4">
+                        <ui:repeat value="#{shopBean.latestProducts}" var="product">
+                            <div class="col-lg-3 col-md-6">
+                                <div class="card border-0 shadow-sm h-100" style="transition: transform 0.3s;">
+                                    <div class="position-relative">
+                                        <img src="#{request.contextPath}/#{shopBean.getPrimaryImageUrl(product)}" 
+                                             class="card-img-top" 
+                                             alt="#{product.productName}"
+                                             style="height: 300px; object-fit: cover;"
+                                             onerror="this.src='#{request.contextPath}/resources/images/no-image.png'"/>
+
+                                        <h:panelGroup rendered="#{shopBean.isOnSale(product)}">
+                                            <span class="badge position-absolute top-0 end-0 m-3" 
+                                                  style="background: #dc3545; font-size: 0.9rem; padding: 0.5rem 0.75rem;">
+                                                -#{shopBean.getDiscountPercentage(product)}% OFF
+                                            </span>
+                                        </h:panelGroup>
+                                    </div>
+
+                                    <div class="card-body">
+                                        <p class="text-muted small mb-1">#{product.brandId.brandName}</p>
+                                        <h5 class="card-title">#{product.productName}</h5>
+
+                                        <div class="mb-3">
+                                            <h:panelGroup rendered="#{shopBean.isOnSale(product)}">
+                                                <span class="text-decoration-line-through text-muted me-2">
+                                                    <h:outputText value="#{product.price}">
+                                                        <f:convertNumber type="currency" currencySymbol="₹"/>
+                                                    </h:outputText>
+                                                </span>
+                                                <span class="fw-bold" style="color: #dc3545; font-size: 1.25rem;">
+                                                    <h:outputText value="#{product.discountPrice}">
+                                                        <f:convertNumber type="currency" currencySymbol="₹"/>
+                                                    </h:outputText>
+                                                </span>
+                                            </h:panelGroup>
+
+                                            <h:panelGroup rendered="#{!shopBean.isOnSale(product)}">
+                                                <span class="fw-bold" style="font-size: 1.25rem;">
+                                                    <h:outputText value="#{product.price}">
+                                                        <f:convertNumber type="currency" currencySymbol="₹"/>
+                                                    </h:outputText>
+                                                </span>
+                                            </h:panelGroup>
+                                        </div>
+
+                                        <h:link outcome="/shop/product-detail" styleClass="btn btn-outline-custom w-100">
+                                            <f:param name="id" value="#{product.productId}"/>
+                                            View Details
+                                        </h:link>
+                                    </div>
+                                </div>
+                            </div>
+                        </ui:repeat>
+                    </div>
+
+                    <div class="text-center mt-5">
+                        <h:link outcome="/shop/products" styleClass="btn btn-primary-custom btn-lg">
+                            View All Products
+                        </h:link>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Category Section -->
+            <section class="py-5" style="background: var(--bg-cream);">
+                <div class="container">
+                    <div class="text-center mb-5">
+                        <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Shop by Category</h2>
+                        <p class="text-muted">Find the perfect watch for every occasion</p>
+                    </div>
+
+                    <div class="row g-4">
+
+                        <!-- Men's Watches -->
+                        <div class="col-md-4">
+                            <div class="card border-0 shadow-sm overflow-hidden"
+                                 style="height: 300px; position: relative;
+                                 background: url('https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&amp;fit=crop&amp;w=900&amp;q=80')
+                                 center/cover no-repeat;">
+
+                                <div style="position: absolute; inset: 0; background: linear-gradient(45deg, rgba(26,26,46,0.8), transparent); z-index: 1;"></div>
+                                <div style="position: absolute; bottom: 2rem; left: 2rem; z-index: 2; color: white;">
+                                    <h3 style="font-size: 2rem; font-weight: 700;">Men's Watches</h3>
+<!--                                    <a href="#" class="btn btn-outline-custom mt-2">Explore</a>-->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Women's Watches -->
+                        <div class="col-md-4">
+                            <div class="card border-0 shadow-sm overflow-hidden"
+                                 style="height: 300px; position: relative;
+                                 background: url('https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&amp;fit=crop&amp;w=900&amp;q=80')
+                                 center/cover no-repeat;">
+
+                                <div style="position: absolute; inset: 0; background: linear-gradient(45deg, rgba(26,26,46,0.8), transparent); z-index: 1;"></div>
+                                <div style="position: absolute; bottom: 2rem; left: 2rem; z-index: 2; color: white;">
+                                    <h3 style="font-size: 2rem; font-weight: 700;">Women's Watches</h3>
+<!--                                    <a href="#" class="btn btn-outline-custom mt-2">Explore</a>-->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Luxury Collection -->
+                        <div class="col-md-4">
+                            <div class="card border-0 shadow-sm overflow-hidden"
+                                 style="height: 300px; position: relative;
+                                 background: url('https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&amp;fit=crop&amp;w=900&amp;q=80')
+                                 center/cover no-repeat;">
+
+                                <div style="position: absolute; inset: 0; background: linear-gradient(45deg, rgba(26,26,46,0.8), transparent); z-index: 1;"></div>
+                                <div style="position: absolute; bottom: 2rem; left: 2rem; z-index: 2; color: white;">
+                                    <h3 style="font-size: 2rem; font-weight: 700;">Luxury Collection</h3>
+<!--                                    <a href="#" class="btn btn-outline-custom mt-2">Explore</a>-->
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+
+
+            <!-- CTA Section -->
+            <section class="py-5" style="background: var(--primary-color); color: white; text-align: center;">
+                <div class="container">
+                    <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Join Our Exclusive Club</h2>
+                    <p style="font-size: 1.25rem; opacity: 0.9; margin-bottom: 2rem;">
+                        Get 10% off your first purchase and exclusive access to limited editions
+                    </p>
+                    <button class="btn btn-primary-custom btn-lg">Subscribe Now</button>
+                </div>
+            </section>
+        </ui:define>
+    </ui:composition>
+</html>

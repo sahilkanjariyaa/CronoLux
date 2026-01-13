@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+    <h:head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title>Admin Login - Watch Store</title>
+
+        <!-- Bootstrap 5 CSS -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"/>
+
+        <style>
+            body {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .login-card {
+                max-width: 450px;
+                width: 100%;
+                background: white;
+                border-radius: 20px;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            }
+            .login-header {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                padding: 40px;
+                text-align: center;
+                border-radius: 20px 20px 0 0;
+            }
+            .login-body {
+                padding: 40px;
+            }
+            .form-control:focus {
+                border-color: #667eea;
+                box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            }
+            .btn-login {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                border: none;
+                padding: 12px;
+                font-weight: 600;
+                transition: transform 0.2s;
+            }
+            .btn-login:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            }
+        </style>
+    </h:head>
+
+    <h:body>
+
+        <div class="container">
+            <div class="login-card">
+
+                <!-- Header -->
+                <div class="login-header">
+                    <i class="bi bi-shield-lock-fill" style="font-size: 3rem;"></i>
+                    <h2 class="mt-3 mb-1">Admin Panel</h2>
+                    <p class="mb-0">Watch Store Management System</p>
+                </div>
+
+                <!-- Body -->
+                <div class="login-body">
+                    <h:form id="loginForm">
+
+                        <!-- Global Messages -->
+
+                        <!-- Email Field -->
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-envelope-fill me-2"></i>Email Address
+                            </label>
+
+                            <h:inputText id="email"
+                                         value="#{adminLoginBean.email}"
+                                         styleClass="form-control form-control-lg"
+                                         required="true"
+                                         requiredMessage="Email is required">
+                                <f:ajax event="blur" render="emailMsg"/>
+                            </h:inputText>
+
+                            <h:message for="email" id="emailMsg" styleClass="text-danger small"/>
+                        </div>
+
+                        <!-- Password Field -->
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-lock-fill me-2"></i>Password
+                            </label>
+
+                            <h:inputSecret id="password"
+                                           value="#{adminLoginBean.password}"
+                                           styleClass="form-control form-control-lg"
+                                           required="true"
+                                           requiredMessage="Password is required">
+                                <f:ajax event="blur" render="passMsg"/>
+                            </h:inputSecret>
+
+                            <h:message for="password" id="passMsg" styleClass="text-danger small"/>
+                        </div>
+
+                        <!-- Login Button -->
+                        <div class="d-grid gap-2">
+                            <h:commandButton value="Login to Dashboard"
+                                             action="#{adminLoginBean.login}"
+                                             styleClass="btn btn-primary btn-lg btn-login"/>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <p class="text-muted small mb-0">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Admin access only
+                            </p>
+                        </div>
+                        <h:messages globalOnly="true"
+                                    style="margin-bottom: 15px;"
+                                    errorClass="alert alert-danger"
+                                    infoClass="alert alert-info"
+                                    warnClass="alert alert-warning"/>
+                    </h:form>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="text-center mt-4">
+                <p class="text-white">
+                    <small>© 2025 Watch Store. All rights reserved.</small>
+                </p>
+            </div>
+        </div>
+
+        <!-- Bootstrap JS -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    </h:body>
+
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+    <ui:composition template="/templates/shop-layout.xhtml">
+        <ui:define name="title">Login - ChronoLux</ui:define>
+        
+        <ui:define name="content">
+            <section class="py-5" style="min-height: 80vh; display: flex; align-items: center; background: linear-gradient(135deg, #faf8f5 0%, #ffffff 100%);">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-5 col-md-7">
+                            <!-- Login Card -->
+                            <div class="card border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+                                <!-- Card Header with Gradient -->
+                                <div class="text-center py-5" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white;">
+                                    <div class="mb-3">
+                                        <i class="bi bi-watch" style="font-size: 4rem; color: var(--secondary-color);"></i>
+                                    </div>
+                                    <h2 style="font-family: 'Playfair Display', serif; font-weight: 700; margin-bottom: 0.5rem;">
+                                        Welcome Back
+                                    </h2>
+                                    <p style="opacity: 0.9; margin-bottom: 0;">Login to your ChronoLux account</p>
+                                </div>
+                                
+                                <!-- Card Body -->
+                                <div class="card-body p-5">
+                                    <h:form id="loginForm">
+                                        <!-- Email Input -->
+                                        <div class="mb-4">
+                                            <label class="form-label fw-bold">
+                                                <i class="bi bi-envelope me-2" style="color: var(--secondary-color);"></i>
+                                                Email Address
+                                            </label>
+                                            <h:inputText value="#{userAuthBean.loginEmail}" 
+                                                       styleClass="form-control form-control-lg"
+                                                       required="true"
+                                                       requiredMessage="Email is required"
+                                                       id="email">
+                                                <f:ajax event="blur" render="emailMsg"/>
+                                            </h:inputText>
+                                            <h:message for="email" id="emailMsg" styleClass="text-danger small mt-1"/>
+                                        </div>
+                                        
+                                        <!-- Password Input -->
+                                        <div class="mb-4">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <label class="form-label fw-bold mb-0">
+                                                    <i class="bi bi-lock me-2" style="color: var(--secondary-color);"></i>
+                                                    Password
+                                                </label>
+                                                <a href="#" style="color: var(--secondary-color); text-decoration: none; font-size: 0.9rem;">
+                                                    Forgot Password?
+                                                </a>
+                                            </div>
+                                            <h:inputSecret value="#{userAuthBean.loginPassword}" 
+                                                         styleClass="form-control form-control-lg"
+                                                         required="true"
+                                                         requiredMessage="Password is required"
+                                                         id="password">
+                                                <f:ajax event="blur" render="passwordMsg"/>
+                                            </h:inputSecret>
+                                            <h:message for="password" id="passwordMsg" styleClass="text-danger small mt-1"/>
+                                        </div>
+                                        
+                                        <!-- Remember Me Checkbox -->
+                                        <div class="mb-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="rememberMe"/>
+                                                <label class="form-check-label" for="rememberMe">
+                                                    Remember me for 30 days
+                                                </label>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Login Button -->
+                                        <div class="d-grid mb-4">
+                                            <h:commandButton value="Login to My Account" 
+                                                           action="#{userAuthBean.login}"
+                                                           styleClass="btn btn-primary-custom btn-lg"
+                                                           style="padding: 1rem; font-weight: 600; letter-spacing: 0.5px;">
+                                                <i class="bi bi-box-arrow-in-right me-2"></i>
+                                            </h:commandButton>
+                                        </div>
+                                        
+                                        <!-- Divider -->
+                                        <div class="position-relative text-center mb-4">
+                                            <hr style="border-color: #e0e0e0;"/>
+                                            <span style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 0 1rem; color: #666;">
+                                                or
+                                            </span>
+                                        </div>
+                                        
+                                        <!-- Social Login Buttons -->
+                                        <div class="row g-2 mb-4">
+                                            <div class="col-6">
+                                                <button type="button" class="btn btn-outline-dark w-100" style="border-radius: 10px;">
+                                                    <i class="bi bi-google me-2"></i>Google
+                                                </button>
+                                            </div>
+                                            <div class="col-6">
+                                                <button type="button" class="btn btn-outline-dark w-100" style="border-radius: 10px;">
+                                                    <i class="bi bi-facebook me-2"></i>Facebook
+                                                </button>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Sign Up Link -->
+                                        <div class="text-center">
+                                            <p class="text-muted mb-0">
+                                                Don't have an account? 
+                                                <h:link outcome="/shop/register" 
+                                                       style="color: var(--secondary-color); font-weight: 600; text-decoration: none;">
+                                                    Create Account
+                                                    <i class="bi bi-arrow-right ms-1"></i>
+                                                </h:link>
+                                            </p>
+                                        </div>
+                                    </h:form>
+                                </div>
+                            </div>
+                            
+                            <!-- Additional Info -->
+                            <div class="text-center mt-4">
+                                <p class="text-muted small">
+                                    <i class="bi bi-shield-check me-2"></i>
+                                    Your information is protected by 256-bit SSL encryption
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <style>
+                .form-control:focus {
+                    border-color: var(--secondary-color);
+                    box-shadow: 0 0 0 0.2rem rgba(201, 169, 97, 0.25);
+                }
+                
+                .btn-primary-custom:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 8px 20px rgba(201, 169, 97, 0.4);
+                }
+                
+                .card {
+                    animation: fadeInUp 0.6s ease-out;
+                }
+                
+                @keyframes fadeInUp {
+                    from {
+                        opacity: 0;
+                        transform: translateY(30px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+            </style>
+        </ui:define>
+    </ui:composition>
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+    <h:head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title><ui:insert name="title">Admin Panel</ui:insert> - Watch Store</title>
+
+        <!-- Bootstrap 5 CSS -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+        <!-- Bootstrap Icons -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"/>
+
+        <style>
+            :root {
+                --sidebar-width: 260px;
+                --primary-color: #667eea;
+                --secondary-color: #764ba2;
+            }
+
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background-color: #f8f9fa;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                width: var(--sidebar-width);
+                background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                overflow-y: auto;
+                z-index: 1000;
+                box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            }
+
+            .sidebar-brand {
+                padding: 1.5rem;
+                font-size: 1.5rem;
+                font-weight: 700;
+                text-align: center;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .sidebar-nav {
+                padding: 1rem 0;
+            }
+
+            .nav-item {
+                margin: 0.25rem 0.75rem;
+            }
+
+            .nav-link {
+                color: rgba(255, 255, 255, 0.8);
+                padding: 0.75rem 1rem;
+                border-radius: 8px;
+                transition: all 0.3s;
+                display: flex;
+                align-items: center;
+            }
+
+            .nav-link:hover {
+                background: rgba(255, 255, 255, 0.1);
+                color: white;
+                transform: translateX(5px);
+            }
+
+            .nav-link.active {
+                background: rgba(255, 255, 255, 0.2);
+                color: white;
+                font-weight: 600;
+            }
+
+            .nav-link i {
+                margin-right: 0.75rem;
+                font-size: 1.25rem;
+            }
+
+            .main-content {
+                margin-left: var(--sidebar-width);
+                min-height: 100vh;
+            }
+
+            .top-navbar {
+                background: white;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+                padding: 1rem 2rem;
+                position: sticky;
+                top: 0;
+                z-index: 999;
+            }
+
+            .content-area {
+                padding: 2rem;
+            }
+
+            .card {
+                border: none;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+                transition: transform 0.2s, box-shadow 0.2s;
+            }
+
+            .card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            }
+
+            .btn-gradient {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                border: none;
+                color: white;
+            }
+
+            .btn-gradient:hover {
+                opacity: 0.9;
+                color: white;
+            }
+
+            .table-hover tbody tr:hover {
+                background-color: rgba(102, 126, 234, 0.05);
+            }
+
+            .sidebar::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .sidebar::-webkit-scrollbar-thumb {
+                background: rgba(255, 255, 255, 0.3);
+                border-radius: 3px;
+            }
+
+            .sidebar::-webkit-scrollbar-thumb:hover {
+                background: rgba(255, 255, 255, 0.5);
+            }
+
+            @media (max-width: 768px) {
+                .sidebar {
+                    transform: translateX(-100%);
+                }
+
+                .main-content {
+                    margin-left: 0;
+                }
+
+                .sidebar.show {
+                    transform: translateX(0);
+                }
+            }
+
+            .hover-shadow:hover {
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                transition: box-shadow 0.2s;
+            }
+        </style>
+    </h:head>
+    <h:body>
+
+        <!-- REQUIRED FIX: Proper Login Check -->
+        <f:event type="preRenderView" listener="#{adminLoginBean.checkAccess}" />
+
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-brand">
+                <i class="bi bi-watch me-2"></i>
+                Watch Store
+            </div>
+
+            <ul class="sidebar-nav list-unstyled">
+
+                <li class="nav-item">
+                    <h:link outcome="/admin/admin-dashboard.xhtml" styleClass="nav-link">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>Dashboard</span>
+                    </h:link>
+                </li>
+
+                <li class="nav-item">
+                    <h:link outcome="/admin/users.xhtml" styleClass="nav-link">
+                        <i class="bi bi-people"></i>
+                        <span>Users</span>
+                    </h:link>
+                </li>
+
+                <li class="nav-item">
+                    <h:link outcome="/admin/products.xhtml" styleClass="nav-link">
+                        <i class="bi bi-box-seam"></i>
+                        <span>Products</span>
+                    </h:link>
+                </li>
+                <!-- Add this menu item after Products -->
+                <li class="nav-item">
+                    <h:link outcome="/admin/product-images" styleClass="nav-link">
+                        <i class="bi bi-images"></i>
+                        <span>Product Images</span>
+                    </h:link>
+                </li>
+                <li class="nav-item">
+                    <h:link outcome="/admin/categories.xhtml" styleClass="nav-link">
+                        <i class="bi bi-tag"></i>
+                        <span>Categories</span>
+                    </h:link>
+                </li>
+
+                <li class="nav-item">
+                    <h:link outcome="/admin/brands.xhtml" styleClass="nav-link">
+                        <i class="bi bi-award"></i>
+                        <span>Brands</span>
+                    </h:link>
+                </li>
+
+                <li class="nav-item">
+                    <h:link outcome="/admin/orders.xhtml" styleClass="nav-link">
+                        <i class="bi bi-cart-check"></i>
+                        <span>Orders</span>
+                    </h:link>
+                </li>
+
+                <li class="nav-item">
+                    <h:link outcome="/admin/reviews.xhtml" styleClass="nav-link">
+                        <i class="bi bi-star"></i>
+                        <span>Reviews</span>
+                    </h:link>
+                </li>
+
+                <li class="nav-item">
+                    <h:link outcome="/admin/groups.xhtml" styleClass="nav-link">
+                        <i class="bi bi-shield"></i>
+                        <span>User Groups</span>
+                    </h:link>
+                </li>
+
+                <li class="nav-item mt-4">
+                    <h:form>
+                        <h:commandLink action="#{adminLoginBean.logout}" styleClass="nav-link text-danger">
+                            <i class="bi bi-box-arrow-left"></i>
+                            <span>Logout</span>
+                        </h:commandLink>
+                    </h:form>
+                </li>
+
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+
+            <!-- Top Navbar -->
+            <div class="top-navbar">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0">
+                            <ui:insert name="title">Admin Panel</ui:insert>
+                        </h5>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <span class="me-3 text-muted">
+                            <i class="bi bi-person-circle me-2"></i>
+                            #{adminLoginBean.loggedInAdmin.fullName}
+                        </span>
+                        <span class="badge bg-success">
+                            #{adminLoginBean.loggedInAdmin.groupId != null ? adminLoginBean.loggedInAdmin.groupId.groupName : adminLoginBean.loggedInAdmin.role}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <h:messages globalOnly="true" styleClass="mb-3"/>
+
+                <ui:insert name="content">
+                    <!-- Page content will be inserted here -->
+                </ui:insert>
+            </div>
+        </div>
+
+        <!-- Bootstrap JS -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    </h:body>
+</html>

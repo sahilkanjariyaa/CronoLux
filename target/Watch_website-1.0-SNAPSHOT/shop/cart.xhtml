@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+<ui:composition template="/templates/shop-layout.xhtml">
+
+    <ui:define name="title">Shopping Cart</ui:define>
+
+    <ui:define name="content">
+
+        <!-- Page Header -->
+        <section class="py-4" style="background: var(--bg-cream);">
+            <div class="container">
+                <h2><i class="bi bi-cart3 me-2"></i>Shopping Cart</h2>
+                <p class="text-muted mb-0">#{cartBean.cartItemCount} items in your cart</p>
+            </div>
+        </section>
+
+        <section class="py-5">
+            <div class="container">
+
+                <!-- ALWAYS RENDERED WRAPPER -->
+                <h:panelGroup id="cartWrapper">
+
+                    <!-- CART CONTENT -->
+                    <h:panelGroup rendered="#{cartBean.cartItemCount > 0}">
+                        <div class="row g-4">
+
+                            <!-- Cart Items -->
+                            <div class="col-lg-8">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-body">
+
+                                        <h:form id="cartForm">
+
+                                            <ui:repeat value="#{cartBean.cartItems}" var="item" varStatus="i">
+
+                                                <div class="row align-items-center mb-4 pb-4 border-bottom">
+
+                                                    <!-- Product Image -->
+                                                    <div class="col-md-2">
+                                                        <img src="#{request.contextPath}/#{cartBean.getPrimaryImageUrl(item.productId)}"
+                                                             alt="#{item.productId.productName}"
+                                                             style="width: 100%; border-radius: 8px;"
+                                                             onerror="this.src='#{request.contextPath}/resources/images/no-image.png'"/>
+                                                    </div>
+
+                                                    <!-- Product Info -->
+                                                    <div class="col-md-4">
+                                                        <h5 class="mb-1">#{item.productId.productName}</h5>
+                                                        <p class="text-muted small mb-2">
+                                                            #{item.productId.brandId != null ? item.productId.brandId.brandName : ''}
+                                                        </p>
+                                                        <p class="text-muted small mb-0">
+                                                            SKU: #{item.productId.sku}
+                                                        </p>
+                                                    </div>
+
+                                                    <!-- Price -->
+                                                    <div class="col-md-2 text-center">
+
+                                                        <h:panelGroup rendered="#{item.productId.discountPrice != null 
+                                                                                 and item.productId.discountPrice lt item.productId.price}">
+                                                            <div>
+                                                                <small class="text-decoration-line-through text-muted d-block">
+                                                                    <h:outputText value="#{item.productId.price}">
+                                                                        <f:convertNumber type="currency" currencySymbol="₹"/>
+                                                                    </h:outputText>
+                                                                </small>
+
+                                                                <strong style="color: #dc3545; font-size: 1.25rem;">
+                                                                    <h:outputText value="#{item.productId.discountPrice}">
+                                                                        <f:convertNumber type="currency" currencySymbol="₹"/>
+                                                                    </h:outputText>
+                                                                </strong>
+                                                            </div>
+                                                        </h:panelGroup>
+
+                                                        <h:panelGroup rendered="#{item.productId.discountPrice == null 
+                                                                                 or item.productId.discountPrice ge item.productId.price}">
+                                                            <strong style="font-size: 1.25rem;">
+                                                                <h:outputText value="#{item.productId.price}">
+                                                                    <f:convertNumber type="currency" currencySymbol="₹"/>
+                                                                </h:outputText>
+                                                            </strong>
+                                                        </h:panelGroup>
+
+                                                    </div>
+
+                                                    <!-- Quantity -->
+                                                    <div class="col-md-2">
+                                                        <div class="input-group">
+
+                                                            <h:commandButton value="-"
+                                                                             styleClass="btn btn-outline-secondary"
+                                                                             action="#{cartBean.updateQuantity(item.cartItemId, item.quantity - 1)}">
+                                                                <f:ajax execute="@this" render="cartWrapper orderSummary :cartCount"/>
+                                                            </h:commandButton>
+
+                                                            <input type="text"
+                                                                   class="form-control text-center"
+                                                                   value="#{item.quantity}"
+                                                                   readonly="true"
+                                                                   style="max-width: 60px;"/>
+
+                                                            <h:commandButton value="+"
+                                                                             styleClass="btn btn-outline-secondary"
+                                                                             action="#{cartBean.updateQuantity(item.cartItemId, item.quantity + 1)}">
+                                                                <f:ajax execute="@this" render="cartWrapper orderSummary :cartCount"/>
+                                                            </h:commandButton>
+
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Remove -->
+                                                    <div class="col-md-2 text-end">
+                                                        <h:commandButton value="Remove"
+                                                                         styleClass="btn btn-sm btn-outline-danger"
+                                                                         action="#{cartBean.removeItem(item.cartItemId)}">
+                                                            <f:ajax execute="@this" render="cartWrapper orderSummary :cartCount"/>
+                                                        </h:commandButton>
+                                                    </div>
+
+                                                </div>
+                                            </ui:repeat>
+
+                                            <!-- Actions -->
+                                            <div class="d-flex justify-content-between">
+
+                                                <h:link outcome="/shop/products"
+                                                        styleClass="btn btn-outline-custom">
+                                                    <i class="bi bi-arrow-left me-2"></i>Continue Shopping
+                                                </h:link>
+
+                                                <h:commandButton value="Clear Cart"
+                                                                 styleClass="btn btn-outline-danger"
+                                                                 action="#{cartBean.clearCart}"
+                                                                 onclick="return confirm('Clear entire cart?');">
+                                                    <f:ajax execute="@this" render="cartWrapper orderSummary :cartCount"/>
+                                                </h:commandButton>
+
+                                            </div>
+
+                                        </h:form>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Summary -->
+                            <div class="col-lg-4">
+                                <h:panelGroup id="orderSummary">
+
+                                    <div class="card border-0 shadow-sm position-sticky" style="top: 100px;">
+                                        <div class="card-body">
+
+                                            <h4 class="mb-4">Order Summary</h4>
+
+                                            <div class="d-flex justify-content-between mb-3">
+                                                <span class="text-muted">Subtotal:</span>
+                                                <strong>
+                                                    <h:outputText value="#{cartBean.subtotal}">
+                                                        <f:convertNumber type="currency" currencySymbol="₹"/>
+                                                    </h:outputText>
+                                                </strong>
+                                            </div>
+
+                                            <div class="d-flex justify-content-between mb-3">
+                                                <span class="text-muted">Shipping:</span>
+                                                <strong>
+
+                                                    <h:outputText value="#{cartBean.shipping}"
+                                                                  rendered="#{cartBean.shipping gt 0}">
+                                                        <f:convertNumber type="currency" currencySymbol="₹"/>
+                                                    </h:outputText>
+
+                                                    <span class="text-success"
+                                                          rendered="#{cartBean.shipping eq 0}">
+                                                        FREE
+                                                    </span>
+
+                                                </strong>
+                                            </div>
+
+                                            <div class="d-flex justify-content-between mb-3">
+                                                <span class="text-muted">Tax (10%):</span>
+                                                <strong>
+                                                    <h:outputText value="#{cartBean.tax}">
+                                                        <f:convertNumber type="currency" currencySymbol="₹"/>
+                                                    </h:outputText>
+                                                </strong>
+                                            </div>
+
+                                            <hr/>
+
+                                            <div class="d-flex justify-content-between mb-4">
+                                                <h5>Total:</h5>
+                                                <h4 style="color: var(--secondary-color);">
+                                                    <h:outputText value="#{cartBean.total}">
+                                                        <f:convertNumber type="currency" currencySymbol="₹"/>
+                                                    </h:outputText>
+                                                </h4>
+                                            </div>
+
+                                            <h:link outcome="/shop/address"
+                                                    styleClass="btn btn-primary-custom btn-lg w-100 mb-3">
+                                                <i class="bi bi-credit-card me-2"></i>Proceed to Checkout
+                                            </h:link>
+
+                                        </div>
+                                    </div>
+
+                                </h:panelGroup>
+                            </div>
+
+                        </div>
+                    </h:panelGroup>
+
+                    <!-- EMPTY CART -->
+                    <h:panelGroup rendered="#{cartBean.cartItemCount == 0}">
+                        <div class="text-center py-5">
+                            <i class="bi bi-cart-x" style="font-size: 5rem; color: var(--text-light);"></i>
+                            <h3 class="mt-4">Your Cart is Empty</h3>
+                            <p class="text-muted mb-4">Looks like you haven't added any items yet.</p>
+
+                            <h:link outcome="/shop/products" styleClass="btn btn-primary-custom btn-lg">
+                                <i class="bi bi-arrow-left me-2"></i>Start Shopping
+                            </h:link>
+
+                        </div>
+                    </h:panelGroup>
+
+                </h:panelGroup>
+
+            </div>
+        </section>
+
+    </ui:define>
+
+</ui:composition>
+
+</html>
